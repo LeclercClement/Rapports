@@ -1,0 +1,208 @@
+\section{Missions réalisées}
+
+%%MISE EN PAGE D'UNE MISSION%%
+
+\begin{center}
+    \textbf{MISSION 1: Intégration continue pour PyPowSyBl}
+\end{center}
+
+
+\begin{flushleft}
+    \underline{\textbf{Description de la mission}}
+\end{flushleft}
+
+\textit{Période :} Septembre 2024 - Octobre 2024 (100\% d'occupation)\\
+
+L'objectif de cette mission était de concevoir et d'implémenter un système d'intégration continue robuste dans GitHub Actions permettant la récupération automatique et la compilation des multiples dépôts nécessaires au bon fonctionnement de PyPowSyBl. Le système intègre un mécanisme de notification intelligent sur Slack en cas d'échec, permettant d'identifier rapidement les dépôts nécessitant la création de branches d'intégration pour maintenir la compilabilité permanente du projet.
+\begin{flushleft}
+    \underline{\textbf{Contexte}}
+\end{flushleft}
+
+PyPowSyBl est l'interface Python du framework PowSyBl, permettant aux utilisateurs d'accéder aux fonctionnalités avancées du framework à travers des scripts Python.
+
+\begin{flushleft}
+    \underline{\textbf{Moyens utilisés}}
+\end{flushleft}
+\begin{itemize}
+    \item GitHub Actions: Orchestration des workflows CI/CD avec matrices de build
+    \item Scripts Bash: Manipulation des variables d'environnement et gestion des dépendances inter-dépôt
+    \item API Slack: Intégration de notifications contextuelles avec détails d'erreur
+    \item Maven/Gradle: Gestion des dépendances Java sous-jacentes
+\end{itemize}
+
+\begin{flushleft}
+    \underline{\textbf{Collaborateurs}}
+\end{flushleft}
+
+\begin{itemize}
+    \item Tuteur entreprise
+    \item Responsable module PyPowSyBl
+\end{itemize}
+
+\begin{flushleft}
+    \underline{\textbf{difficultés rencontrées}}
+\end{flushleft}
+La complexité principale résidait dans la compréhension de l'architecture modulaire de PowSyBl, composée de multiples dépôts interdépendants. La maîtrise des GitHub Actions a nécessité l'apprentissage de l'orchestration de workflows complexes avec gestion d'erreurs et récupération de contexte. L'intégration de scripts Bash pour la manipulation dynamique des fichiers de configuration et variables d'environnement a constitué un défi supplémentaire.
+\begin{flushleft}
+    \underline{\textbf{Résultats obtenus}}
+\end{flushleft}
+ Le système génère désormais des rapports détaillés permettant aux équipes de maintenir une base de code stable et de prioriser les corrections selon leur impact sur l'écosystème.
+\newpage
+
+\begin{center}
+ \textbf{MISSION 2: Stratégies de nommage pour l'export UCTE}
+\end{center}
+\begin{flushleft}
+\underline{\textbf{Description de la mission}}
+\end{flushleft}
+\textit{Période:} Novembre 2024 - Février 2025 (50\% d'occupation)\\
+
+Cette mission avait pour objectif de concevoir et d'implémenter des stratégies de nommage (naming strategies) conformes aux spécifications du format UCTE, permettant l'export de réseaux électriques modélisés dans PowSyBl vers ce standard européen.
+\begin{flushleft}
+\underline{\textbf{Contexte}}
+\end{flushleft}
+Le format \textbf{UCTE} est un standard d'échange de données utilisé dans l'industrie européenne de l'électricité pour représenter et partager des informations sur les réseaux électriques de transport. Ce format a été initialement développé par l'Union pour la Coordination du Transport de l'Électricité (aujourd'hui intégrée dans ENTSO-E, le Réseau Européen des Gestionnaires de Réseau de Transport d'Électricité). Le format se caractérise par une structure rigoureuse de fichiers texte qui décrit tous les éléments d'un réseau électrique interconnecté : nœuds (sous-stations), lignes, transformateurs, charges, générateurs et leurs paramètres associés. Ce format impose des contraintes strictes sur la nomination des éléments, avec notamment des limites sur le nombre de caractères et des règles spécifiques pour identifier de manière unique chaque composant du réseau.
+\begin{flushleft}
+\underline{\textbf{Moyens utilisés}}
+\end{flushleft}
+\begin{itemize}
+\item Java 17 avec Spring Boot pour l'architecture modulaire
+\item JUnit pour les tests unitaires
+\item Framework PowSyBl: Manipulation des modèles de réseau (Network, Bus, Line, Generator)
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Collaborateurs}}
+\end{flushleft}
+\begin{itemize}
+\item Équipe \textbf{Powsybl}
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Difficultés rencontrées}}
+\end{flushleft}
+Les principaux défis incluaient la gestion des conflits de nommage lors de la troncature d'identifiants longs, l'implémentation d'algorithmes de génération d'identifiants uniques respectant les contraintes UCTE, la gestion des cas edge (éléments sans correspondance directe, caractères spéciaux, doublons), et l'optimisation des performances pour des réseaux de grande taille (>10 000 éléments).
+\begin{flushleft}
+\underline{\textbf{Résultats obtenus}}
+\end{flushleft}
+Implémentation réussie des stratégies de nommage conformes aux spécifications UCTE et intégration dans le workflow d'exportation existant. 
+
+
+\newpage
+
+
+\begin{center}
+ \textbf{MISSION 3: Base de données d'actions correctives (AssistFlux)}
+\end{center}
+\begin{flushleft}
+\underline{\textbf{Description de la mission}}
+\end{flushleft}
+\textit{Période:}  Novembre 2024 - Mars 2025 (50\% d'occupation)\\
+
+Mission stratégique collaboration étroite avec la R\&D de RTE dans le cadre du projet AssistFlux. L'objectif consistait à développer une suite de scripts Python  pour constituer une base de données exhaustive d'actions correctives et analyser leurs impacts topologiques suite à des contingences réseau. Cette base alimentera les algorithmes d'IA développés par JAVANESS pour l'aide à la décision des dispatchers.\begin{flushleft}
+\underline{\textbf{Contexte}}
+\end{flushleft}
+\textbf{AssistFlux} est le premier projet mené par RTE pour intégrer de l'IA dans un outil d'aide à la conduite du réseau. Développé en partenariat avec JAVANESS, ce projet vise à créer un assistant intelligent pour les dispatchers, capable de recommander des actions correctives optimales en temps réel lors de situations critiques du réseau.
+\begin{flushleft}
+\underline{\textbf{Moyens utilisés}}
+\end{flushleft}
+\begin{itemize}
+\item Python avec PyCharm pour le développement
+\item Pandas et NumPy : Traitement et analyse des données massives
+\item Réunions d'avancement fréquentes avec les intervenants R\&D
+\item PyPowSyBl: pour la simulation et l'analyse des réseaux
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Collaborateurs}}
+\end{flushleft}
+\begin{itemize}
+\item Équipe R\&D de RTE (2 chercheurs)
+\item Tuteur entreprise
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Difficultés rencontrées}}
+\end{flushleft}
+Les principales difficultés ont été l'appréhension des topologies réseau et la compréhension fine des actions correctives menées, le développement d'algorithmes pour le traitement efficace des fichiers et la génération de bases d'actions triées et cohérentes, le respect de délais serrés pour livrer la base d'actions à La JAVANESS, ainsi que l'optimisation des performances pour permettre le traitement de 10 000 configurations réseau différentes sur 200 actions.
+\begin{flushleft}
+\underline{\textbf{Résultats obtenus}}
+\end{flushleft}
+La base d'actions a été générée avec succès et livrée dans les délais impartis. Des évolutions des scripts seront à prévoir dans la suite du projet, suivant l'avancement et les demandes de La JAVANESS.
+
+\newpage
+
+
+\begin{center}
+ \textbf{MISSION 4: Évolutions du module PowSyBl-Viewer}
+\end{center}
+\begin{flushleft}
+\underline{\textbf{Description de la mission}}
+\end{flushleft}
+\textit{Période :}Mars 2025 - Mai 2025 (100\% d'occupation)\\
+
+Cette mission visait à enrichir un composant TypeScript du module PowSyBl-Viewer. Les améliorations portaient sur l'ajout de fonctionnalités interactives, et l'amélioration de l'expérience utilisateur, notamment pour répondre aux besoins spécifiques de JAVANESS dans le cadre d'AssistFlux.
+Le refactoring du code existant a également été réalisé pour améliorer la maintenabilité et la performance du composant.
+\begin{flushleft}
+\underline{\textbf{Contexte}}
+\end{flushleft}
+Le module \textbf{PowSyBl-viewer} permet de mettre à disposition des composants de visualisation de réseau électrique sous différents formats adaptés aux besoins des utilisateurs et des applications tierces.
+\begin{flushleft}
+\underline{\textbf{Moyens utilisés}}
+\end{flushleft}
+\begin{itemize}
+    \item TypeScript avec WebStorm pour le développement
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Collaborateurs}}
+\end{flushleft}
+\begin{itemize}
+    \item Responsable du projet Powsybl-viewer
+    \item Tuteur entreprise
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Difficultés rencontrées}}
+\end{flushleft}
+Les principales difficultés ont été la compréhension profonde du fonctionnement du composant afin de pouvoir réaliser un refactoring du code et intégrer les nouvelles fonctionnalités de manière cohérente et optimale.
+\begin{flushleft}
+\underline{\textbf{Résultats obtenus}}
+\end{flushleft}
+Les améliorations ont été implémentées avec succès et ont permis d'améliorer l'expérience utilisateur lors de la visualisation des réseaux électriques.
+
+\newpage
+
+\begin{center}
+ \textbf{MISSION 5: Widget temporel pour PowSyBl-Jupyter}
+\end{center}
+\begin{flushleft}
+\underline{\textbf{Description de la mission}}
+\end{flushleft}
+\textit{Période :} Avril 2025 - En cours (100\% d'occupation) \\
+
+Mission en cours consistant à concevoir et développer un widget Jupyter permettant la visualisation temporelle de l'évolution des réseaux électriques. Ce composant intègre un slider offrant aux utilisateurs la possibilité d'observer dynamiquement les changements d'état du réseau à travers le temps
+\begin{flushleft}
+\underline{\textbf{Contexte}}
+\end{flushleft}
+Le module \textbf{PowSyBl-Jupyter} s'appuie sur le module PowSyBl-Viewer mentionné précédemment, en ajoutant une couche d'intégration spécifique à l'environnement Jupyter.
+\begin{flushleft}
+\underline{\textbf{Moyens utilisés}}
+\end{flushleft}
+\begin{itemize}
+    \item Python avec PyCharm pour la logique backend
+    \item TypeScript: Développement des composants frontend interactifs
+    \item Jupyter Lab pour les tests et l'intégration
+    \item TypeScript pour le développement des composants interactifs
+    \item ipywidgets: Framework pour la création de widgets Jupyter personnalisés
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Collaborateurs}}
+\end{flushleft}
+\begin{itemize}
+\item Responsable du module PowSyBl-Jupyter
+\item Prestataire externe concepteur des premiers composants
+\end{itemize}
+\begin{flushleft}
+\underline{\textbf{Difficultés rencontrées}}
+\end{flushleft}
+Les principales difficultés ont été la compréhension approfondie du fonctionnement des widgets Jupyter et de leur architecture, ainsi que la maîtrise de l'interfaçage entre la partie Python (backend) et TypeScript (frontend) pour assurer une communication fluide entre les composants.
+\begin{flushleft}
+\underline{\textbf{Résultats obtenus}}
+\end{flushleft}
+Mission en cours de réalisation.
+
