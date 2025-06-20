@@ -1,0 +1,251 @@
+
+\newpage
+
+\section{Types utilisés}
+
+Les types utilisés dans notre implémentation sont les suivants :
+
+\begin{itemize}
+\item \texttt{tformula}  représente les formules logiques
+\item \texttt{decTree} représente les arbres de décision binaire
+\item \texttt{env}  représente les environnements d'évaluation
+\item \texttt{bddNode} représente les nœuds individuels d'un Binary Decision Diagram 
+\item \texttt{bdd} représente un Binary Decision Diagram complet sous forme d'un couple
+\end{itemize}
+
+\section{Un peu de logique (Question 1)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+getVars : tformula -> string list
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction extrait toutes les variables présentes dans une formule et retourne une liste triée sans doublons. J'ai choisi d'utiliser une approche récursive avec une fonction auxiliaire \texttt{collect\_vars} qui parcourt l'arbre syntaxique de la formule.
+
+\subsection{Choix d'implémentation}
+\begin{itemize}
+\item Utilisation de \texttt{List.sort\_uniq compare} pour éliminer les doublons et trier automatiquement
+\item Pattern matching sur tous les constructeurs de \texttt{tformula}
+\item Pour les connecteurs binaires, concaténation des listes de variables des sous-formules
+\end{itemize}
+
+\subsection{Méthode de test}
+\begin{lstlisting}[language=ocaml]
+let () = assert (getVars ex1 = ["P1";"P2";"Q1";"Q2"])
+\end{lstlisting}
+
+Ce test vérifie que la formule \texttt{ex1} $= (Q1 \Leftrightarrow Q2) \wedge (P1 \Leftrightarrow P2)$ retourne bien les quatre variables dans l'ordre alphabétique.
+L'assertion réussit si la fonction extrait correctement les variables P1, P2, Q1, Q2 et les retourne triées alphabétiquement. Cela confirme que l'algorithme de parcours de l'arbre syntaxique fonctionne correctement et que le tri automatique est appliqué.
+
+\newpage
+\section{Un peu de logique (Question 2)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+evalFormula : env -> tformula -> bool
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction évalue une formule logique dans un environnement donné.
+
+\subsection{Choix d'implémentation}
+\begin{itemize}
+\item Utilisation de \texttt{List.assoc} pour rechercher la valeur d'une variable dans l'environnement
+\item Implémentation directe des tables de vérité pour chaque connecteur :
+  \begin{itemize}
+  \item \texttt{Not} : négation logique avec \texttt{not}
+  \item \texttt{And} : conjonction avec \texttt{\&\&}
+  \item \texttt{Or} : disjonction avec \texttt{||}
+  \item \texttt{Implies} : implication avec \texttt{not p || q}
+  \item \texttt{Equivalent} : équivalence avec \texttt{p = q}
+  \end{itemize}
+\end{itemize}
+\vspace{0.5cm}
+\textbf{Justification de List.assoc} : J'ai choisi \texttt{List.assoc} car il simplifie la recherche de valeur dans l'environnement. Cette fonction lève une exception si la clé n'est pas trouvée, ce qui est approprié car nous supposons que toutes les variables ont une valeur définie.
+
+\subsection{Méthode de test}
+\begin{lstlisting}[language=ocaml]
+let () = assert (evalFormula ["P1",false;"P2",false;"Q1",false;"Q2",false] ex1 = true)
+\end{lstlisting}
+Ce test évalue la formule \texttt{ex1} dans un environnement où toutes les variables (P1, P2, Q1, Q2) sont assignées à \texttt{false}.
+Le test vérifie que $(false \Leftrightarrow false) \wedge (false \Leftrightarrow false) = true \wedge true = true$. 
+L'assertion réussit car l'équivalence entre deux valeurs identiques est toujours vraie, confirmant que l'implémentation des connecteurs logiques (en particulier l'équivalence et la conjonction) est correcte.
+
+\section{Arbres de décision (Question 3)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+buildDecTree : tformula -> decTree
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction construit un arbre de décision binaire complet pour une formule donnée. L'ordre des variables est déterminé par \texttt{getVars}.
+
+\subsection{Choix d'implémentation}
+\begin{itemize}
+\item Fonction récursive auxiliaire \texttt{build\_aux} qui prend un environnement partiel et la liste des variables restantes
+\item Cas de base : quand il n'y a plus de variables, on évalue la formule et on crée une feuille
+\item Cas récursif : on crée deux branches (variable à false et à true) et un nœud racine
+\end{itemize}
+
+\subsection{Méthode de test}
+\textbf{Test 1 : verification de la racine }
+\begin{lstlisting}[language=ocaml]
+let test_tree = buildDecTree ex1
+let () = assert (match test_tree with DecRoot ("P1", _, _) -> true | _ -> false)
+\end{lstlisting}
+Ce test vérifie que la racine de l'arbre de décision correspond bien à la première variable dans l'ordre alphabétique.
+L'assertion réussit si la racine de l'arbre est étiquetée "P1", confirmant que l'algorithme suit bien l'ordre déterminé par \texttt{getVars} et que la structure de l'arbre est correctement initialisée.\\
+\\
+\textbf{Test 2 : tautologie}
+\begin{lstlisting}[language=ocaml]
+let tautology = Or(Var "P", Not(Var "P"))
+let taut_tree = buildDecTree tautology
+let () = assert(taut_tree = DecRoot ("P", DecLeaf true, DecLeaf true) )
+\end{lstlisting}
+Ce test vérifie qu'une tautologie $(P \vee \neg P)$ produit un arbre avec toutes les feuilles à \texttt{true}.
+L'assertion réussit car quelle que soit la valeur de P (true ou false), la formule $P \vee \neg P$ est toujours vraie. 
+L'arbre résultant a une racine "P" avec deux feuilles \texttt{true}, démontrant que l'algorithme de construction gère correctement les tautologies.
+
+
+
+\section{Binary Decision Diagram (Question 4)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+buildBdd : tformula -> bdd
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction construit un Binary Decision Diagram.
+
+\subsection{Choix d'implémentation}
+\begin{itemize}
+\item Fonctions auxiliaires pour rechercher des nœuds existants :
+  \begin{itemize}
+  \item \texttt{find\_leaf\_with\_value} : cherche une feuille avec une valeur donnée
+  \item \texttt{find\_node} : cherche un nœud avec des caractéristiques données
+  \end{itemize}
+\item Fonctions pour créer ou réutiliser des nœuds :
+  \begin{itemize}
+  \item \texttt{get\_or\_create\_leaf} : crée une feuille ou réutilise une existante
+  \item \texttt{get\_or\_create\_node} : crée un nœud ou réutilise un existant
+  \end{itemize}
+\item Compteur d'identifiants pour numéroter les nœuds
+\end{itemize}
+
+\subsection{Méthode de test}
+
+\begin{lstlisting}[language=ocaml]
+let (root_id, nodes) = buildBdd ex1 in
+  assert (root_id > 0);
+  assert (List.length nodes > 0)
+\end{lstlisting}
+
+Ce test effectue une validation structurelle basique du BDD construit.
+Il vérifie que l'identifiant de racine est valide (positif) et que le BDD contient au moins un nœud.
+Les assertions réussissent si la construction du BDD produit une structure valide avec une racine identifiable et une liste non-vide de nœuds. 
+Cela confirme que l'algorithme de construction de BDD fonctionne et génère une représentation cohérente de la formule.
+
+\section{BDD simplifié (Question 5)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+simplifyBDD : bdd -> bdd
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction simplifie un BDD en éliminant les nœuds redondants (ceux dont les deux fils pointent vers le même nœud).
+
+\subsection{Choix d'implémentation}
+\begin{itemize}
+\item Fonction récursive \texttt{simplify} 
+\item Détection des nœuds où \texttt{left\_id = right\_id}
+\item Mise à jour des références après simplification
+\item Filtrage des nœuds à conserver dans le BDD final
+\end{itemize}
+
+\subsection{Méthode de test}
+
+\textbf{Test 1 : Formule générale}
+\begin{lstlisting}[language=ocaml]
+let original_bdd = buildBdd ex1 in
+  let (root_id, nodes) = simplifyBDD original_bdd in
+    assert (root_id > 0);
+    assert (List.length nodes > 0)
+\end{lstlisting}
+
+Ce test vérifie que la simplification produit un BDD valide.
+Il applique la simplification sur un BDD construit à partir de \texttt{ex1} et vérifie la validité structurelle du résultat.
+Les assertions réussissent si le BDD simplifié conserve une structure valide avec une racine identifiable et des nœuds, tout en ayant potentiellement éliminé des nœuds redondants.\\
+
+\textbf{Test 2 : Tautologie}
+\begin{lstlisting}[language=ocaml]
+let tautology = Or(Var "P", Not(Var "P")) in
+  let original_taut = buildBdd tautology in
+    let (root2, nodes2) = simplifyBDD original_taut in
+      assert (root2 > 0);
+      assert (List.length nodes2 = 1)
+\end{lstlisting}
+
+Ce test vérifie l'efficacité de la simplification sur une tautologie.
+Il construit un BDD pour $P \vee \neg P$, l'applique la simplification, et vérifie que le résultat ne contient qu'un seul nœud.
+L'assertion réussit car une tautologie se simplifie en un unique nœud feuille \texttt{true}, démontrant que l'algorithme de simplification élimine efficacement toute la complexité inutile pour aboutir à la représentation la plus compacte possible.
+\newpage
+\section{Vériﬁcation de formules (Question 6)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+isTautology : tformula -> bool
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction détermine si une formule est une tautologie en construisant son BDD simplifié.
+
+\subsection{Choix d'implémentation}
+Une tautologie se réduit à un BDD composé d'une seule feuille \texttt{true}. Le test vérifie donc si le BDD simplifié ne contient qu'un nœud feuille avec la valeur \texttt{true}.
+
+\subsection{Méthode de test}
+
+Test 1 ($P \leftrightarrow P$) : Vérifie qu'une formule trivialement vraie est reconnue comme tautologie.L'assertion réussit car $P \leftrightarrow P$ est toujours vraie quelle que soit la valeur de P, confirmant que l'algorithme détecte correctement les tautologies simples.
+Test 2 ($P \wedge Q$) : Vérifie qu'une formule satisfiable mais non-tautologique est correctement identifiée.L'assertion réussit car $P \wedge Q$ n'est vraie que dans certains cas (quand P et Q sont tous deux vrais), démontrant que l'algorithme ne produit pas de faux positifs
+
+
+\section{Vériﬁcation de formules (Question 7)}
+
+\subsection{Interface}
+\begin{lstlisting}[language=ocaml]
+    areEquivalent : tformula -> tformula -> bool
+\end{lstlisting}
+
+\subsection{Description}
+Cette fonction teste si deux formules sont logiquement équivalentes en utilisant le principe que deux formules f1 et f2 sont équivalentes si et seulement si ($f1 \leftrightarrow $f2) est une tautologie.
+
+\subsection{Choix d'implémentation}
+J'ai choisi la solution la plus simple : créer la formule d'équivalence \texttt{Equivalent(f1, f2)} et utiliser la fonction \texttt{isTautology} déjà implémentée.
+
+\subsection{Méthode de test}
+\textbf{Test 1 : Équivalence logique}
+\begin{lstlisting}[language=ocaml]
+let f1 = Implies(Var "P", Var "Q") in
+let f2 = Or(Not(Var "P"), Var "Q") in
+assert (areEquivalent f1 f2 = true)
+\end{lstlisting}
+
+Ce test vérifie une équivalence logique classique entre l'implication et la disjonction. 
+Il compare $(P \Rightarrow Q)$ avec $(\neg P \vee Q)$, qui sont logiquement équivalentes selon la définition de l'implication.
+L'assertion réussit car ces deux formules ont la même table de vérité, confirmant que l'algorithme détecte correctement les équivalences logiques même quand les formules ont des structures syntaxiques différentes.
+\newpage
+\textbf{Test 2 : Non-équivalence}
+\begin{lstlisting}[language=ocaml]
+let f3 = And(Var "P", Var "Q") in
+let f4 = Or(Var "P", Var "Q") in
+assert (areEquivalent f3 f4 = false)
+\end{lstlisting}
+
+Ce test vérifie que deux formules avec des comportements logiques différents sont correctement identifiées comme non-équivalentes.
+Il compare $(P \wedge Q)$ avec $(P \vee Q)$, qui ont des tables de vérité différentes.
+L'assertion réussit car la conjonction n'est vraie que quand P et Q sont tous deux vrais, tandis que la disjonction est vraie dès qu'au moins l'un des deux est vrai. Cela démontre que l'algorithme évite les faux positifs et distingue correctement des formules similaires mais non-équivalentes.
+
+ 
