@@ -1,0 +1,253 @@
+
+
+\section{Structures de Données Implémentées}
+
+J'ai implémenté trois variantes de la structure Union-Find, chacune avec des caractéristiques de performance différentes. Toutes respectent l'interface commune \texttt{UnionFind} avec les méthodes \texttt{makeSet()}, \texttt{find()}, \texttt{union()} et \texttt{connected()}.
+
+\begin{itemize}
+    \item UnionFindSimple
+    \item UnionFindPondere  
+    \item UnionFindForet
+\end{itemize}
+
+\subsection{Union-Find Simple : Implémentation de Base}
+
+Cette première implémentation utilise des listes chaînées simples pour représenter chaque ensemble. Chaque élément stocke une référence vers son représentant.
+\\
+\\
+\textbf{Caractéristiques :}
+\begin{itemize}
+    \item Représentation : listes chaînées
+    \item Union : concaténation simple (toujours ajouter le second ensemble au premier)
+    \item Find : accès direct au représentant
+    \item Complexité Union : $O(|S_2|)$ où $S_2$ est la taille du second ensemble
+    \item Complexité Find : $O(1)$
+\end{itemize}
+\vspace{0.5cm}
+\textbf{Structure de données implémentée :}
+\begin{itemize}
+    \item \texttt{Map<Integer, Integer> representant} : Association élément → représentant
+    \item \texttt{Map<Integer, Liste> ensemble} : Association représentant → liste des éléments
+    \item Méthode \texttt{convertToList()} : Utilitaire pour parcourir les listes chaînées
+    \item Union : tous les éléments de Y sont ajoutés à X avec \texttt{insererEnQueue()}
+\end{itemize}
+
+\subsection{Union-Find Pondéré : Optimisation de l'union}
+
+Cette implémentation améliore la précédente en utilisant une d'union pondérée : nous attachons toujours l'ensemble le plus petit à l'ensemble le plus grand.
+\\
+\\
+\textbf{Améliorations :}
+\begin{itemize}
+    \item Chaque ensemble stocke sa taille
+    \item Union par taille: \texttt{union(x,y)} attache le plus petit ensemble au plus grand
+    \item Concatenation rapide : Utilisation de \texttt{xEnsemble.concatener(yEnsemble)} pour fusionner les listes 
+    \item Complexité Union amortie : $O(\log n)$
+\end{itemize}
+\vspace{0.5cm}
+\textbf{Ajouts par rapport à Union-Find Simple :}
+\begin{itemize}
+    \item Nouvelle structure : \texttt{Map<Integer, Integer> taille} pour suivre la taille de chaque ensemble
+    \item Logique de comparaison : Dans \texttt{union()}, comparaison \texttt{if (tailleX >= tailleY)} pour déterminer le sens de fusion
+    \item Ajout d'un pointeur de queue dans la classe Noeud pour faciliter la concaténation des listes
+\end{itemize}
+\newpage
+\subsection{Union-Find Forêt : Architecture Arborescente Complète}
+
+Cette implémentation utilise une représentation arborescente avec deux optimisations majeures, remplaçant complètement l'approche par listes chaînées.
+\\
+\\
+\textbf{Union par rang :}
+\begin{itemize}
+    \item Chaque nœud stocke son rang (majorant de sa hauteur)
+    \item Union : attacher l'arbre de rang inférieur à celui de rang supérieur
+    \item Si rangs égaux : choisir arbitrairement et incrémenter le rang du parent
+\end{itemize}
+\vspace{0.8cm}
+\textbf{Compression de chemin :}
+\begin{itemize}
+    \item Lors d'un Find, faire pointer directement tous les nœuds du chemin vers la racine
+    \item Amélioration drastique des opérations Find suivantes
+\end{itemize}
+\vspace{0.5cm}
+\textbf{Refonte complète par rapport aux implémentations précédentes :}
+\begin{itemize}
+    \item Classe Nœud personnalisée : Création d'une classe interne \texttt{Noeud} avec les attributs \texttt{valeur}, \texttt{parent} et \texttt{rang}
+    \item Structure principale : \texttt{Map<Integer, Noeud> noeuds} remplace complètement les maps de représentants et listes
+    \item Find avec compression de chemin : Remontée jusqu'à la racine puis rattachement direct de tous les nœuds du chemin
+    \item Union par rang avec méthode link() : Comparaison des rangs et fusion intelligente des arbres
+    \item Initialisation simplifiée : Dans \texttt{makeSet()}, chaque nœud devient son propre parent avec rang 0
+    \item {Méthodes additionnelles} : \texttt{getRang()} pour accéder au rang d'un élément
+\end{itemize}
+
+\section{Génération des Instances}
+
+\subsection{Génération aléatoire des Graphes}
+
+Pour tester les differences entre les algorithme, j'ai crées les graphes suivants : 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Taille (n)} & \textbf{Peu dense (3n arêtes)} & \textbf{Dense ($n^2/3$ arêtes)} \\
+\hline
+10 & 30 arêtes & 33 arêtes \\
+1000 & 3000 arêtes & 333 333 arêtes \\
+5000 & 15 000 arêtes & 8 333 333 arêtes \\
+\hline
+\end{tabular}
+\caption{Instances de test générées}
+\end{table}
+\vspace{0.5cm}
+\textbf{Contraintes de génération :}
+\begin{itemize}
+    \item Poids des arêtes : entiers aléatoires entre 1 et 1000
+    \item Garantie de connexité : inclusion systématique des arêtes $[1,2], [2,3], \ldots, [n-1,n]$
+    \item Arêtes supplémentaires : générées aléatoirement sans duplication
+\end{itemize}
+
+\subsection{Génération des Graphes par fichiers}
+
+Il est également possible de générer les graphes à partir de fichiers grace à la classe \texttt{LireLigne}. 
+La fonction interne \texttt{lireGrapheDepuisFichier} permet de lire un graphe à partir d'un fichier texte.
+
+\newpage
+\section{Mesures de Performance}
+
+\subsection{Méthodologie de Mesure}
+
+Pour chaque instance et chaque implémentation, je mesure séparément :
+\begin{itemize}
+    \item \textbf{Temps de tri} : Phase de tri des arêtes par poids croissant
+    \item \textbf{Temps Union-Find} : Phase de construction de l'arbre (détection cycles + unions)
+    \item \textbf{Temps total} : Temps global de l'algorithme de Kruskal
+    \item \textbf{Poids de l'arbre} : Pour validation de la correctitude
+\end{itemize}
+
+\subsection{Validation de la Correctitude}
+
+\textbf{Résultat crucial :} Tous les algorithmes produisent systématiquement le même arbre couvrant minimal pour chaque instance, validant l'implémentation.
+
+
+\subsection{Résultats Détaillés}
+
+\subsubsection{Temps d'Exécution de la Phase Union-Find}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Instance} & \textbf{Union Simple} & \textbf{Union Pondéré} & \textbf{Union Forêt} \\
+& \textbf{(ms)} & \textbf{(ms)} & \textbf{(ms)} \\
+\hline
+Graphe du fichier & 0,035 & 0,024 & 0,012 \\
+Graphe 10 peu dense & 0,019 & 0,017 & 0,007 \\
+Graphe 10 dense & 0,023 & 0,017 & 0,007 \\
+Graphe 1000 peu dense & 83,274 & 1,227 & 0,590 \\
+Graphe 1000 dense & 85,294 & 0,796 & 0,721 \\
+Graphe 5000 peu dense & 9771,841 & 2,169 & 4,606 \\
+Graphe 5000 dense & 15586,010 & 2,036 & 2,164 \\
+\hline
+\end{tabular}
+\caption{Temps d'exécution de la phase Union-Find uniquement (en millisecondes)}
+\end{table}
+
+\subsubsection{Temps d'Exécution de la Phase de Tri}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Instance} & \textbf{Union Simple} & \textbf{Union Pondéré} & \textbf{Union Forêt} \\
+& \textbf{(ms)} & \textbf{(ms)} & \textbf{(ms)} \\
+\hline
+Graphe du fichier & 0,602 & 0,033 & 0,015 \\
+Graphe 10 peu dense & 0,022 & 0,018 & 0,015 \\
+Graphe 10 dense & 0,016 & 0,013 & 0,011 \\
+Graphe 1000 peu dense & 1,479 & 1,138 & 0,488 \\
+Graphe 1000 dense & 70,237 & 53,460 & 52,930 \\
+Graphe 5000 peu dense & 1,932 & 1,148 & 1,156 \\
+Graphe 5000 dense & 738,419 & 734,489 & 741,658 \\
+\hline
+\end{tabular}
+\caption{Temps d'exécution de la phase de tri des arêtes (en millisecondes)}
+\end{table}
+
+\newpage
+\subsection{Analyse Comparative}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Instance} & \textbf{Union Pondéré} & \textbf{Union Forêt} \\
+& \textbf{(facteur)} & \textbf{(facteur)} \\
+\hline
+Graphe 10 peu dense & 1,1× & 2,7× \\
+Graphe 10 dense & 1,4× & 3,3× \\
+Graphe 1000 peu dense & 67,8× & 141,1× \\
+Graphe 1000 dense & 107,2× & 118,3× \\
+Graphe 5000 peu dense & 4504,1× & 2122,0× \\
+Graphe 5000 dense & 7651,0× & 7200,6× \\
+\hline
+\end{tabular}
+\caption{Facteurs d'amélioration des temps Union-Find par rapport à l'implémentation simple}
+\end{table}
+
+\subsubsection{Impact de la Densité des Graphes}
+
+\textbf{Graphes peu denses (3n arêtes) :}
+\begin{itemize}
+    \item Temps de tri négligeable (< 2ms même pour n=5000)
+    \item Performance dominée par la phase Union-Find
+    \item Facteurs d'amélioration spectaculaires : jusqu'à 4500×
+\end{itemize}
+
+\textbf{Graphes denses (n²/3 arêtes) :}
+\begin{itemize}
+    \item Temps de tri devient dominant (740ms sur 743ms total pour n=5000)
+    \item Phase Union-Find reste négligeable avec les optimisations (< 3ms)
+    \item Complexité globale limitée par le tri : O(m log m)
+\end{itemize}
+
+\subsection{Observations Clés}
+
+\begin{enumerate}
+\item \textbf{Dégradation forte d'Union Simple :} 
+   \begin{itemize}
+       \item n=1000 : ~85ms → n=5000 : ~15,6 secondes (facteur 184×)
+       \item Confirme la complexité théorique O(mn) dans le pire cas
+   \end{itemize}
+
+
+\item \textbf{Efficacité des optimisations :}
+   \begin{itemize}
+       \item Union Pondéré : toujours < 3ms même sur n=5000
+       \item Union Forêt : performance similaire, parfois légèrement variable
+   \end{itemize}
+
+\item \textbf{Variabilité surprenante d'Union Forêt :}
+   \begin{itemize}
+       \item Parfois plus rapide (graphes denses), parfois plus lent (graphe 5000 peu dense)
+       \item Suggère que les optimisations dépendent de la structure du graphe
+   \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\section{Conclusion}
+
+Cette étude comparative des trois implémentations Union-Find dans l'algorithme de Kruskal démontre l'impact fondamental du choix de structure de données sur les performances algorithmiques.
+
+Les résultats expérimentaux confirment les prédictions théoriques tout en révélant des nuances pratiques importantes :
+
+\begin{enumerate}
+\item \textbf{Dégradation critique d'Union Simple :} L'implémentation naïve devient rapidement impraticable, passant de 85ms pour n=1000 à plus de 15 secondes pour n=5000, soit une dégradation d'un facteur 184x
+
+\item \textbf{Efficacité des optimisations :} Union Pondéré et Union Forêt maintiennent des temps remarquablement bas (< 3ms) même sur les grandes instances, avec des facteurs d'amélioration atteignant 7651x par rapport à l'implémentation simple.
+
+\item \textbf{Impact de la densité :} Sur les graphes denses, le tri des arêtes devient le goulot d'étranglement (99\% du temps total), masquant les différences entre implémentations Union-Find optimisées.
+
+\end{enumerate}
+
