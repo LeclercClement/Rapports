@@ -1,0 +1,66 @@
+\section{Tests du tic-tac-toe par minmax avec et sans alpha-beta}
+
+\subsection{Minimax}
+
+Le tableau suivant présente, pour chaque tour, le nombre de nœuds développés par minimax,
+la profondeur d'exploration (égale au nombre de cases restantes) et la borne supérieure théorique.
+
+\begin{center}ë
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Tour} & \textbf{Joueur} & \textbf{Cases libres ($n$)} & \textbf{Nœuds développés} & \textbf{Borne théorique} \\
+\hline
+1 & X & 9 & 549\,945 & 986\,409 \\
+2 & O & 8 & 59\,704  & 109\,600 \\
+3 & X & 7 & 7\,331   & 13\,699  \\
+4 & O & 6 & 934      & 1\,956   \\
+5 & X & 5 & 197      & 325      \\
+6 & O & 4 & 46       & 64       \\
+7 & X & 3 & 13       & 15       \\
+8 & O & 2 & 4        & 4        \\
+9 & X & 1 & 1        & 1        \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Justification de la borne supérieure théorique : }
+\linebreak
+À chaque tour, il reste $n$ cases libres. L'algorithme minimax explore l'arbre en profondeur $n$ ,
+jusqu'aux feuilles. La borne supérieure sur le nombre total de nœuds est :
+
+$$B(n) = \sum_{k=1}^{n} P(n, k) = \sum_{k=1}^{n} \frac{n!}{(n-k)!}$$
+
+où $P(n, k)$ est le nombre d'arrangements de $k$ éléments parmi $n$.
+Pour $n = 9$, cela donne $B(9) = 9 + 72 + 504 + 3\,024 + 15\,120 + 60\,480 + 181\,440 + 362\,880 + 362\,880 = 986\,409$.
+
+\subsection{Alpha-beta}
+
+En appliquant l'élagage alpha-beta sur la même partie, on obtient les résultats suivants :
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Tour} & \textbf{Cases libres} & \textbf{Nœuds minimax} & \textbf{Nœuds alpha-beta} & \textbf{Facteur de réduction} \\
+\hline
+1 & 9 & 549\,945 & 18\,296 & $\times 30{,}1$ \\
+2 & 8 & 59\,704  & 2\,337  & $\times 25{,}5$ \\
+3 & 7 & 7\,331   & 843     & $\times 8{,}7$  \\
+4 & 6 & 934      & 74      & $\times 12{,}6$ \\
+5 & 5 & 197      & 63      & $\times 3{,}1$  \\
+6 & 4 & 46       & 16      & $\times 2{,}9$  \\
+7 & 3 & 13       & 9       & $\times 1{,}4$  \\
+8 & 2 & 4        & 4       & $\times 1{,}0$  \\
+9 & 1 & 1        & 1       & $\times 1{,}0$  \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Observations.}
+\begin{itemize}
+    \item Alpha-beta calcule \textbf{exactement la même décision} que minimax tout en explorant
+          jusqu'à 30 fois moins de nœuds aux premiers tours.
+    \item Le gain est maximal en début de partie, là où l'arbre est le plus grand et les
+          opportunités d'élagage les plus nombreuses.
+    \item À partir du tour 7-8, l'arbre résiduel est si petit que l'élagage n'apporte plus
+          de gain significatif.
+\end{itemize}

@@ -1,0 +1,148 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[listings, skins, breakable]{tcolorbox}
+
+% Configuration des couleurs
+\definecolor{orange}{RGB}{191,87,0}
+\definecolor{darkgray}{RGB}{64,64,64}
+
+% Configuration des titres
+\titleformat{\section}
+{\Large\bfseries\color{orange}}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\large\bfseries\color{darkgray}}
+{\thesubsection}{1em}{}
+
+% Configuration des liens
+\hypersetup{
+    colorlinks=true,
+    linkcolor=orange,
+    urlcolor=orange,
+    citecolor=orange
+}
+
+
+% Définir les marges
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=20mm,
+ right=20mm,
+ top=20mm,
+ bottom=20mm,
+}
+
+%definition des blocs de code 
+\definecolor{ocamlbg}{rgb}{0.98,0.98,0.98}
+\definecolor{ocamlcomment}{rgb}{0.0,0.5,0.0}
+\definecolor{ocamlkeyword}{rgb}{0.6,0.1,0.1}
+
+\lstdefinelanguage{ocaml}{
+  morekeywords={let,rec,match,with,fun,function,type,module,struct,sig,end,open,include,exception,of,try,raise,mutable,if,then,else,begin},
+  sensitive=true,
+  morecomment=[s]{(*}{*)},
+  morestring=[b]",
+}
+
+\lstset{
+  language=ocaml,
+  backgroundcolor=\color{ocamlbg},
+  commentstyle=\color{ocamlcomment}\itshape,
+  keywordstyle=\color{ocamlkeyword}\bfseries,
+  stringstyle=\color{blue},
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=5pt,
+  frame=single,
+  breaklines=true,
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=b
+}
+
+% Supprimer les numéros de page pour la page de garde
+\thispagestyle{empty}
+
+\begin{document}
+\begin{titlepage}
+\begin{center}
+    % Deux logos côte à côte
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.8\textwidth]{./logos/logoEnsiie.png}
+    \end{minipage}
+    \hfill
+
+    
+    \vspace{2cm}
+    
+    % Nom de l'école
+    {\Large\scshape Formation continue en école d'ingénieur \par}
+    
+    \vspace{1.5cm}
+    \vspace{1cm}
+    
+    % Ligne horizontale
+    \rule{\linewidth}{0.5mm}
+    
+    \vspace{0.5cm}
+    
+    % Titre du rapport
+    {\huge\bfseries Rapport TP numéro 2 - Jeu intelligence artificielle \par}
+    \vspace{0.5cm}
+    
+    % Ligne horizontale
+    \rule{\linewidth}{0.5mm}
+
+    \vspace{1cm}
+    % Date
+    {\large \today \par}
+    
+    \vspace{12cm}
+    
+    % Informations sur les étudiants et l'enseignant
+    \begin{minipage}{0.3\textwidth}
+        \begin{flushleft}
+            \large
+            \textit{Élève :} \\
+            Clément Leclerc \\
+        \end{flushleft}
+    \end{minipage}
+
+    
+    \vfill
+
+    
+\end{center}
+\end{titlepage}
+
+%%%DEBUT DE LA TABLE DES MATIÈRES%%%
+\newpage
+\tableofcontents
+
+%%% DÉBUT DU CONTENU DU RAPPORT %%%
+\pagenumbering{arabic}  % Bascule vers la numérotation arabe pour le corps du rapport
+\setcounter{page}{1}   % Commence la numérotation à 1
+
+% INCLUSION DES CHAPITRES
+\include{./chapitres /chapitre1}
+\include{./chapitres /chapitre2}
+\include{./chapitres /chapitre3}
+
+
+\end{document}
+

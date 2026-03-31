@@ -1,0 +1,60 @@
+\section{Élagage maximum par ordonnancement des nœuds}
+
+\subsection{Modification du code}
+
+La fonction \texttt{alphabeta\_ordered} reprend \texttt{alphabeta\_search} en ajoutant une
+fonction \texttt{ordered\_successors} qui trie les états fils par \texttt{fEval} décroissant
+pour un nœud MAX, et croissant pour un nœud MIN :
+
+\begin{lstlisting}[language=Python, caption={Ordonnancement des successeurs dans alpha-beta}]
+def ordered_successors(state, maximizing):
+    successors = [(a, game.result(state, a)) for a in game.actions(state)]
+    successors.sort(key=lambda x: fEval(x[1], player, game),
+                    reverse=maximizing)
+    return successors
+\end{lstlisting}
+
+Dans \texttt{max\_value} et \texttt{min\_value}, la boucle \texttt{for a in game.actions(state)}
+est remplacée par \texttt{for a, s in ordered\_successors(state, maximizing=...)}.
+
+\subsection{Résultats}
+
+Le tableau suivant compare, tour par tour, les nœuds développés par alpha-beta standard et par
+alpha-beta avec ordonnancement, sur la même partie (profMax = 20) :
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Tour} & \textbf{Cases libres} & \textbf{AB standard} & \textbf{AB ordonné} & \textbf{Facteur} \\
+\hline
+1 & 9 & 18\,296 & 5\,612  & $\times 3{,}26$ \\
+2 & 8 & 2\,337  & 1\,592  & $\times 1{,}47$ \\
+3 & 7 & 843     & 595     & $\times 1{,}42$ \\
+4 & 6 & 74      & 64      & $\times 1{,}16$ \\
+5 & 5 & 63      & 41      & $\times 1{,}54$ \\
+6 & 4 & 16      & 26      & $\times 0{,}62$ \\
+7 & 3 & 9       & 11      & $\times 0{,}82$ \\
+8 & 2 & 4       & 4       & $\times 1{,}00$ \\
+9 & 1 & 1       & 1       & $\times 1{,}00$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Sur 20 parties complètes, la réduction globale est de $\times 2{,}72$ en faveur de l'ordonnancement.
+
+\subsection{Observations}
+
+\begin{itemize}
+    \item \textbf{Gain significatif en début de partie :} au tour 1, l'ordonnancement réduit
+          le nombre de nœuds d'un facteur 3,26. C'est là que l'arbre est le plus grand et que
+          le tri a le plus d'impact sur les coupes.
+
+    \item \textbf{Dégradation possible en fin de partie :} aux tours 6 et 7, l'ordonnancement
+          explore légèrement \textit{plus} de nœuds que la version sans tri. Cela s'explique par
+          le coût du tri lui-même : sur un arbre très petit (3--4 nœuds), calculer \texttt{fEval}
+          pour trier les successeurs avant chaque nœud peut aboutir à un ordre moins favorable
+          que celui par défaut.
+    \item \textbf{La décision reste identique :} les deux variantes calculent le même coup
+          optimal, l'ordonnancement n'affecte que l'efficacité.
+
+\end{itemize}
