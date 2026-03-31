@@ -1,128 +1,233 @@
 \documentclass[a4paper,11pt]{article}
+
+%% ============================================================
+%% PACKAGES
+%% ============================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{graphicx}
+\usepackage{lmodern}          % Meilleure qualité de police vectorielle
+\usepackage{microtype}        % Optimisation typographique (crénage, justification)
+
+%% Mise en page
 \usepackage{geometry}
+\usepackage{fancyhdr}
+
+%% Graphiques et couleurs
+\usepackage{graphicx}
 \usepackage{tikz}
 \usepackage{xcolor}
+
+%% Mathématiques
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+%% Tableaux
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+%% Code source
+\usepackage{listings}
+
+%% Boîtes colorées
+\usepackage[listings,skins,breakable]{tcolorbox}
+
+%% Liens, titres, légendes
 \usepackage{hyperref}
 \usepackage{titlesec}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage[listings, skins, breakable]{tcolorbox}
+\usepackage{caption}
 
-% Configuration des couleurs
+
+%% ============================================================
+%% VARIABLES DU RAPPORT  ←  À MODIFIER À CHAQUE RAPPORT
+%% ============================================================
+\def\rapportTitre{Titre du rapport}
+\def\rapportSousTitre{}                    % Laisser vide si inutile
+\def\rapportAnnee{2024--2025}
+\def\eleve{Clément Leclerc}
+\def\tuteurEcole{Mathilde Mougeot}
+\def\tuteurEntreprise{Geoffroy Jamgotchian}
+\def\logoEcole{./logos/logoEnsiie.png}
+\def\logoEntreprise{./logos/logoRTE.png}
+
+
+%% ============================================================
+%% COULEURS
+%% ============================================================
 \definecolor{orange}{RGB}{191,87,0}
 \definecolor{darkgray}{RGB}{64,64,64}
+\definecolor{lightgray}{RGB}{220,220,220}
+\definecolor{codebg}{rgb}{0.98,0.98,0.98}
+\definecolor{codegreen}{rgb}{0.0,0.5,0.0}
+\definecolor{codekw}{rgb}{0.6,0.1,0.1}
 
-% Configuration des titres
+
+%% ============================================================
+%% MISE EN PAGE
+%% ============================================================
+\geometry{
+    a4paper,
+    left=20mm,
+    right=20mm,
+    top=25mm,
+    bottom=25mm,
+    headheight=14pt,
+}
+
+
+%% ============================================================
+%% EN-TÊTES ET PIEDS DE PAGE
+%% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkgray}{\rapportTitre}}
+\fancyhead[R]{\small\textcolor{darkgray}{\eleve}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+
+%% ============================================================
+%% FORMATAGE DES TITRES
+%% ============================================================
 \titleformat{\section}
-{\Large\bfseries\color{orange}}
-{\thesection}{1em}{}
+    {\Large\bfseries\color{orange}}
+    {\thesection}{1em}{}[\titlerule]
 
 \titleformat{\subsection}
-{\large\bfseries\color{darkgray}}
-{\thesubsection}{1em}{}
+    {\large\bfseries\color{darkgray}}
+    {\thesubsection}{1em}{}
 
-% Configuration des liens
+\titleformat{\subsubsection}
+    {\normalsize\bfseries\color{darkgray}}
+    {\thesubsubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{2.5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.5ex}{0.5ex}
+\titlespacing*{\subsubsection}{0pt}{1ex}{0.3ex}
+
+
+%% ============================================================
+%% LIENS HYPERTEXTE
+%% ============================================================
 \hypersetup{
     colorlinks=true,
     linkcolor=orange,
     urlcolor=orange,
-    citecolor=orange
+    citecolor=orange,
+    pdftitle={\rapportTitre},
+    pdfauthor={\eleve},
 }
 
 
-% Définir les marges
-\geometry{
- a4paper,
- total={170mm,257mm},
- left=20mm,
- right=20mm,
- top=20mm,
- bottom=20mm,
-}
+%% ============================================================
+%% BLOCS DE CODE
+%% ============================================================
 
-%definition des blocs de code 
-\definecolor{ocamlbg}{rgb}{0.98,0.98,0.98}
-\definecolor{ocamlcomment}{rgb}{0.0,0.5,0.0}
-\definecolor{ocamlkeyword}{rgb}{0.6,0.1,0.1}
-
+%% Définition du langage OCaml
 \lstdefinelanguage{ocaml}{
-  morekeywords={let,rec,match,with,fun,function,type,module,struct,sig,end,open,include,exception,of,try,raise,mutable,if,then,else,begin},
-  sensitive=true,
-  morecomment=[s]{(*}{*)},
-  morestring=[b]",
+    morekeywords={let,rec,match,with,fun,function,type,module,struct,
+                  sig,end,open,include,exception,of,try,raise,mutable,
+                  if,then,else,begin,in,and,val,when,for,do,done,while,
+                  assert,external,inherit,initializer,method,new,object,
+                  private,virtual,lazy,constraint,class},
+    sensitive=true,
+    morecomment=[s]{(*}{*)},
+    morestring=[b]",
 }
 
+%% Support des caractères accentués dans les blocs de code
+\lstset{literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+    {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+    {ô}{{\^o}}1 {ö}{{\"o}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1
+    {ç}{{\c{c}}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1
+    {À}{{\`A}}1 {Â}{{\^A}}1
+    {Ù}{{\`U}}1 {Û}{{\^U}}1
+    {Ô}{{\^O}}1 {Î}{{\^I}}1
+    {Ç}{{\c{C}}}1,
+}
+
+%% Style par défaut (changer "language=" selon le besoin : python, C, ocaml…)
 \lstset{
-  language=ocaml,
-  backgroundcolor=\color{ocamlbg},
-  commentstyle=\color{ocamlcomment}\itshape,
-  keywordstyle=\color{ocamlkeyword}\bfseries,
-  stringstyle=\color{blue},
-  basicstyle=\ttfamily\small,
-  numbers=left,
-  numberstyle=\tiny\color{gray},
-  stepnumber=1,
-  numbersep=5pt,
-  frame=single,
-  breaklines=true,
-  tabsize=2,
-  showstringspaces=false,
-  captionpos=b
+    language=ocaml,
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codekw}\bfseries,
+    stringstyle=\color{blue},
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{lightgray},
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=2,
+    showstringspaces=false,
+    captionpos=b,
+    xleftmargin=15pt,
+    xrightmargin=5pt,
 }
 
-% Supprimer les numéros de page pour la page de garde
-\thispagestyle{empty}
 
+%% ============================================================
+%% DOCUMENT
+%% ============================================================
 \begin{document}
+
+%% ---- PAGE DE GARDE ----
 \begin{titlepage}
+\thispagestyle{empty}
 \begin{center}
-    % Deux logos côte à côte
+
     \begin{minipage}{0.45\textwidth}
         \centering
-        \includegraphics[width=0.8\textwidth]{./logos/logoEnsiie.png}
+        \includegraphics[width=0.8\textwidth]{\logoEcole}
     \end{minipage}
     \hfill
     \begin{minipage}{0.45\textwidth}
         \centering
-        \includegraphics[width=0.4\textwidth]{./logos/logoRTE.png}
+        \includegraphics[width=0.4\textwidth]{\logoEntreprise}
     \end{minipage}
-    
+
     \vspace{2cm}
-    
-    % Nom de l'école
+
     {\Large\scshape Formation continue en école d'ingénieur \par}
-    
+    \vspace{0.3cm}
+    {\large\scshape \rapportAnnee \par}
+
     \vspace{1.5cm}
-    \vspace{1cm}
-    
-    % Ligne horizontale
+
     \rule{\linewidth}{0.5mm}
-    
-    \vspace{0.5cm}
-    
-    % Titre du rapport
-    {\huge\bfseries Rapport annuel de formation 2024-2025 \par}
-    \vspace{0.5cm}
-    
-    % Ligne horizontale
+    \vspace{0.4cm}
+
+    {\huge\bfseries \rapportTitre \par}
+
+    \ifx\rapportSousTitre\empty\else
+        \vspace{0.3cm}
+        {\large \rapportSousTitre \par}
+    \fi
+
+    \vspace{0.4cm}
     \rule{\linewidth}{0.5mm}
 
     \vspace{1cm}
-    % Date
     {\large \today \par}
-    
-    \vspace{12cm}
-    
-    % Informations sur les étudiants et l'enseignant
+
+    \vfill
+
     \begin{minipage}{0.3\textwidth}
         \begin{flushleft}
             \large
             \textit{Élève :} \\
-            Clément Leclerc \\
+            \eleve
         \end{flushleft}
     \end{minipage}
     \hfill
@@ -130,37 +235,34 @@
         \begin{center}
             \large
             \textit{Tuteur école :} \\
-            Mathilde Mougeot \\
+            \tuteurEcole
         \end{center}
     \end{minipage}
     \hfill
     \begin{minipage}{0.3\textwidth}
         \begin{flushright}
             \large
-            \textit{Tuteur Entreprise :} \\
-            Geoffroy Jamgotchian \\
+            \textit{Tuteur entreprise :} \\
+            \tuteurEntreprise
         \end{flushright}
     \end{minipage}
-    
-    \vfill
 
-    
 \end{center}
 \end{titlepage}
 
-%%%DEBUT DE LA TABLE DES MATIÈRES%%%
+%% ---- TABLE DES MATIÈRES ----
 \newpage
+\thispagestyle{empty}
 \tableofcontents
 
-%%% DÉBUT DU CONTENU DU RAPPORT %%%
-\pagenumbering{arabic}  % Bascule vers la numérotation arabe pour le corps du rapport
-\setcounter{page}{1}   % Commence la numérotation à 1
+%% ---- CORPS DU RAPPORT ----
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
 
-% INCLUSION DE L'INTRODUCTION
-\include{./chapitres /introduction}
-\include{./chapitres /chapitre1}
-\include{./chapitres /chapitre2}
-
+\include{./chapitres/introduction}
+\include{./chapitres/chapitre1}
+\include{./chapitres/chapitre2}
+\include{./chapitres/exemples}
 
 \end{document}
-

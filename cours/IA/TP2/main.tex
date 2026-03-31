@@ -10,6 +10,7 @@
 \usepackage{titlesec}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{amsmath}
 \usepackage[listings, skins, breakable]{tcolorbox}
 
 % Configuration des couleurs
@@ -44,7 +45,7 @@
  bottom=20mm,
 }
 
-%definition des blocs de code 
+%definition des blocs de code
 \definecolor{ocamlbg}{rgb}{0.98,0.98,0.98}
 \definecolor{ocamlcomment}{rgb}{0.0,0.5,0.0}
 \definecolor{ocamlkeyword}{rgb}{0.6,0.1,0.1}
@@ -87,33 +88,33 @@
     \end{minipage}
     \hfill
 
-    
+
     \vspace{2cm}
-    
+
     % Nom de l'école
     {\Large\scshape Formation continue en école d'ingénieur \par}
-    
+
     \vspace{1.5cm}
     \vspace{1cm}
-    
+
     % Ligne horizontale
     \rule{\linewidth}{0.5mm}
-    
+
     \vspace{0.5cm}
-    
+
     % Titre du rapport
     {\huge\bfseries Rapport TP numéro 2 - Jeu intelligence artificielle \par}
     \vspace{0.5cm}
-    
+
     % Ligne horizontale
     \rule{\linewidth}{0.5mm}
 
     \vspace{1cm}
     % Date
     {\large \today \par}
-    
+
     \vspace{12cm}
-    
+
     % Informations sur les étudiants et l'enseignant
     \begin{minipage}{0.3\textwidth}
         \begin{flushleft}
@@ -123,10 +124,10 @@
         \end{flushleft}
     \end{minipage}
 
-    
+
     \vfill
 
-    
+
 \end{center}
 \end{titlepage}
 
@@ -138,11 +139,10 @@
 \pagenumbering{arabic}  % Bascule vers la numérotation arabe pour le corps du rapport
 \setcounter{page}{1}   % Commence la numérotation à 1
 
-% INCLUSION DES CHAPITRES
-\include{./chapitres /chapitre1}
-\include{./chapitres /chapitre2}
-\include{./chapitres /chapitre3}
 
+% INCLUSION DES CHAPITRES
+\include{./chapitres/chapitre1}
+\include{./chapitres/chapitre2}
+\include{./chapitres/chapitre3}
 
 \end{document}
-

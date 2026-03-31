@@ -5,7 +5,7 @@
 Le tableau suivant présente, pour chaque tour, le nombre de nœuds développés par minimax,
 la profondeur d'exploration (égale au nombre de cases restantes) et la borne supérieure théorique.
 
-\begin{center}ë
+\begin{center}
 \begin{tabular}{|c|c|c|c|c|}
 \hline
 \textbf{Tour} & \textbf{Joueur} & \textbf{Cases libres ($n$)} & \textbf{Nœuds développés} & \textbf{Borne théorique} \\
@@ -24,14 +24,16 @@ la profondeur d'exploration (égale au nombre de cases restantes) et la borne su
 \end{center}
 
 \paragraph{Justification de la borne supérieure théorique : }
-\linebreak
+
 À chaque tour, il reste $n$ cases libres. L'algorithme minimax explore l'arbre en profondeur $n$ ,
 jusqu'aux feuilles. La borne supérieure sur le nombre total de nœuds est :
 
 $$B(n) = \sum_{k=1}^{n} P(n, k) = \sum_{k=1}^{n} \frac{n!}{(n-k)!}$$
 
 où $P(n, k)$ est le nombre d'arrangements de $k$ éléments parmi $n$.
-Pour $n = 9$, cela donne $B(9) = 9 + 72 + 504 + 3\,024 + 15\,120 + 60\,480 + 181\,440 + 362\,880 + 362\,880 = 986\,409$.
+Pour $n = 9$,cela donne
+\\
+$B(9) = 9 + 72 + 504 + 3\,024 + 15\,120 + 60\,480 + 181\,440 + 362\,880 + 362\,880 = 986\,409$.
 
 \subsection{Alpha-beta}
 
