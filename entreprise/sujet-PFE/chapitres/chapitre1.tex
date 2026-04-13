@@ -1,0 +1,54 @@
+% Fichier chapitre1.tex — Sujet du PFE
+
+\noindent
+RTE (Réseau de Transport d'Électricité), gestionnaire du réseau de transport d'électricité à
+haute tension en France, développe et exploite l'écosystème open-source \textbf{PowSyBl}
+(\textit{Power System Blocks}) pour la modélisation, la simulation et la visualisation des réseaux
+électriques. Des composants de visualisation graphique existent déjà au sein de cet écosystème,
+tel que \textit{powsybl-network-viewer}, mais il n'existe pas à ce jour d'outil permettant la
+\textbf{création et la modification graphiques interactives} d'un réseau.
+
+\section*{Problématique}
+
+\noindent
+Comment concevoir et développer un \textbf{éditeur de réseau électrique} sous la forme d'un
+\textbf{widget intégrable} dans l'écosystème PowSyBl, permettant à un utilisateur de créer
+et modifier graphiquement un modèle de réseau, tout en garantissant la cohérence des données
+métier via \textit{PowSyBl Core}\,?
+
+\section*{Objectifs et livrables}
+
+\noindent
+Le projet vise à concevoir et développer un \textbf{composant logiciel réutilisable}, pouvant
+être intégré dans des applications tierces de l'écosystème PowSyBl, à l'image de
+\textit{powsybl-network-viewer}. Ce composant devra offrir~:
+
+\begin{itemize}[noitemsep, topsep=4pt, leftmargin=1.5em]
+    \item \textbf{L'édition visuelle} — création, suppression et connexion de composants réseau
+          (postes, lignes, transformateurs, \ldots) par glisser-déposer~;
+    \item \textbf{L'édition des propriétés} — consultation et modification des attributs
+          techniques de chaque élément (niveaux de tension, charges, limites thermiques, \ldots)~;
+    \item \textbf{L'intégrabilité} — le composant doit pouvoir être embarqué dans tout outil
+          s'appuyant sur l'écosystème PowSyBl, et contribué en open-source au projet.
+\end{itemize}
+
+\section*{Grandes étapes envisagées}
+
+\begin{enumerate}[noitemsep, topsep=4pt, leftmargin=1.5em]
+    \item \textbf{État de l'art et choix technologiques} — analyse de l'existant
+          (\textit{powsybl-network-viewer}, \textit{powsybl-core}) et
+          sélection de l'approche technique~;
+    \item \textbf{Conception} — architecture du composant et définition des interfaces
+          avec \textit{PowSyBl Core}~;
+    \item \textbf{Développement} — implémentation des fonctionnalités d'édition~;
+    \item \textbf{Intégration et validation} — tests, documentation et contribution
+          au dépôt open-source PowSyBl.
+\end{enumerate}
+
+\subsection*{Dimension DDRS}
+
+\noindent
+Ce projet s'inscrit dans la stratégie open-source de RTE au travers de la fondation
+\textit{LF Energy}, contribuant aux communs numériques de la transition énergétique.
+En facilitant et en accélérant la modélisation des réseaux électriques, il soutient
+directement les travaux de planification liés à l'intégration des énergies renouvelables.
