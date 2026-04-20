@@ -11,8 +11,7 @@ création et la modification graphiques interactives d'un réseau.
 \section*{Problématique}
 
 \noindent
-Comment concevoir et développer un \textbf{éditeur de réseau électrique} sous la forme d'un
-widget intégrable dans l'écosystème PowSyBl, permettant à un utilisateur de créer
+Comment concevoir et développer un \textbf{éditeur de réseau électrique} intégrable dans l'écosystème PowSyBl, permettant à un utilisateur de créer
 et modifier graphiquement un modèle de réseau, tout en garantissant la cohérence des données
 métier ?
 
@@ -21,26 +20,32 @@ métier ?
 \noindent
 Le projet vise à concevoir et développer un composant logiciel réutilisable, pouvant
 être intégré dans des applications tierces de l'écosystème PowSyBl, à l'image de
-\textit{powsybl-network-viewer}. Ce composant devra offrir~:
+\textit{powsybl-network-viewer}. Ce composant devra offrir
 
 \begin{itemize}[noitemsep, topsep=4pt, leftmargin=1.5em]
     \item \textbf{L'édition visuelle} — création, suppression et connexion de composants réseau
-          (postes, lignes, transformateurs, \ldots) par glisser-déposer~;
+          (postes, lignes, transformateurs, \ldots) par glisser-déposer
     \item \textbf{L'édition des propriétés} — consultation et modification des attributs
-          techniques de chaque élément (niveaux de tension, charges, limites thermiques, \ldots)~;
+          techniques de chaque élément (niveaux de tension, charges, limites thermiques, \ldots)
+    \item \textbf{L'assistance à la modélisation} — développement de mécanismes de génération automatique permettant
+    de déduire les structures topologiques classiques (disjoncteurs,
+                    sectionneurs) à partir d'intentions utilisateur de haut niveau (ex: création d'un départ
+                    ligne), et affectation intelligente de paramètres électriques par défaut usuels
+    \item \textbf{La gestion d'état et la synchronisation} — implémentation d'une architecture
+                    garantissant la cohérence entre la représentation graphique (UI) et le modèle de données métier.
+                    particulièrement lors d'éditions topologiques complexes
     \item \textbf{L'intégrabilité} — le composant doit pouvoir être embarqué dans tout outil
-          s'appuyant sur l'écosystème PowSyBl, et contribué en open-source au projet.
+                    s'appuyant sur l'écosystème PowSyBl, et contribué en open-source au projet.
 \end{itemize}
 
 \section*{Grandes étapes envisagées}
 
 \begin{enumerate}[noitemsep, topsep=4pt, leftmargin=1.5em]
-    \item \textbf{État de l'art et choix technologiques} — analyse de l'existant
-          (\textit{powsybl-network-viewer}, \textit{powsybl-core}) et
-          sélection de l'approche technique~;
+    \item \textbf{Choix technologiques} — analyse de l'existant
+          (\textit{powsybl}) et sélection de l'approche technique
     \item \textbf{Conception} — architecture du composant et définition des interfaces
-          avec \textit{PowSyBl}~;
-    \item \textbf{Développement} — implémentation des fonctionnalités d'édition~;
+          avec \textit{PowSyBl}
+    \item \textbf{Développement} — implémentation des fonctionnalités d'édition
     \item \textbf{Intégration et validation} — tests, documentation et contribution
           au dépôt open-source PowSyBl.
 \end{enumerate}
