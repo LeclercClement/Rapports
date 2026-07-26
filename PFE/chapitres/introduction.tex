@@ -1,0 +1,92 @@
+% Fichier introduction.tex
+% Prérequis : \usepackage[french]{babel} (gestion automatique des espaces
+% insécables avant : ; ! ?) et un encodage UTF-8.
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+\subsection*{RTE, gestionnaire du réseau de transport d'électricité}
+
+Gestionnaire du réseau de transport d'électricité français, RTE maintient et
+développe le réseau haute et très haute tension (de 63\,000 à 400\,000 volts)
+et garantit l'alimentation en électricité à tout moment et avec la même
+qualité de service sur l'ensemble du territoire national métropolitain, grâce
+à la mobilisation de ses 10\,025 salariés. Entreprise régulée, chargée d'une
+mission de service public, RTE pilote également, en temps réel, l'équilibre
+entre la production et la consommation d'électricité. Enfin, RTE éclaire, par
+son expertise et ses études, le débat et les pouvoirs publics
+(figure~\ref{fig:intro-rte}).
+
+L'ensemble de ces missions --- exploitation temps réel, planification, études
+prospectives --- repose sur une capacité à modéliser et à simuler le réseau.
+Les outils logiciels supportant ces études constituent donc un actif
+structurant pour l'entreprise.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{\introRte}
+    \caption{Le réseau de transport d'électricité exploité par RTE et son
+    périmètre d'activité.}
+    \label{fig:intro-rte}
+\end{figure}
+
+\subsection*{Le département Développement Logiciels et le projet PowSybl}
+
+Le département Développement Logiciels (DDL) conçoit, réalise et maintient les
+applications métier de RTE, caractérisées par une forte dimension
+algorithmique. Mon projet de fin d'études, réalisé dans le cadre de ma
+formation, s'est déroulé au sein du service Études de Réseaux (E2R), autour du
+projet PowSybl (\emph{Power System Blocks}).
+
+PowSybl est un écosystème open source de bibliothèques dédiées à la
+modélisation, la simulation et la visualisation des réseaux électriques,
+hébergé par la Linux Foundation Energy (figure~\ref{fig:powsybl}). Initié par
+RTE, il est aujourd'hui porté par une communauté regroupant plusieurs
+gestionnaires de réseau et utilisateurs internationaux.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{\powsybl}
+    \caption{Le projet PowSybl au sein de la Linux Foundation Energy.}
+    \label{fig:powsybl}
+\end{figure}
+
+\subsection*{Problématique}
+
+Parmi les briques disponibles dans le projet PowSybl, la bibliothèque
+\texttt{powsybl-network-viewer} permet d'afficher un réseau électrique dans une
+application web, sous forme de diagrammes unifilaires ou de vues géographiques.
+Elle reste toutefois strictement dédiée à la restitution : l'utilisateur peut
+consulter un modèle, mais non le modifier.
+
+La modification d'un réseau reste possible via \texttt{powsybl-core} en Java ou
+\texttt{pypowsybl} en Python, mais au prix d'une boucle indirecte :
+l'utilisateur écrit un script, l'exécute, puis recharge le résultat dans un
+outil de visualisation pour en constater l'effet. Ce mode opératoire suppose une
+compétence de développement et rend coûteuse l'exploration rapide de variantes,
+alors même qu'il s'agit d'un besoin courant en phase d'étude.
+
+D'où la question qui structure ce travail : \textbf{comment doter l'écosystème
+PowSybl d'une capacité d'édition interactive de réseau, exploitable directement
+depuis un navigateur, sans sacrifier la réutilisabilité attendue d'une brique
+open source ni la cohérence du modèle manipulé ?}
+
+Y répondre suppose de concevoir une brique nouvelle, le composant
+\texttt{NetworkEditor}, et de l'éprouver au sein d'une application de
+démonstration. Plusieurs pistes d'architecture et plusieurs choix
+technologiques ont été comparés avant d'aboutir à la solution retenue ; ce sont
+ces arbitrages, autant que le résultat final, qui font l'objet du présent
+rapport.
+
+\subsection*{Plan du rapport}
+
+Le premier chapitre présente le contexte technique du projet : l'écosystème
+PowSybl, ses principales briques et l'état de l'art des solutions d'édition de
+réseau existantes. Le deuxième chapitre expose l'analyse du besoin et les
+différentes pistes de conception envisagées, ainsi que les critères ayant
+conduit aux choix d'architecture et de technologies retenus. Le troisième
+chapitre détaille la réalisation du composant \texttt{NetworkEditor} et de
+l'application de démonstration. Le quatrième chapitre est consacré à la
+validation, aux résultats obtenus et aux limites identifiées. Le rapport se
+conclut par un bilan technique et personnel, ainsi que par les perspectives
+d'évolution du travail réalisé.

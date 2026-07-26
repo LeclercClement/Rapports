@@ -1,0 +1,169 @@
+% Fichier exemples.tex — page de référence des éléments LaTeX courants
+\section{Exemples d'éléments}
+
+% ----------------------------------------------------------------
+\subsection{Blocs de code}
+
+\subsubsection{Python}
+
+\begin{lstlisting}[language=Python, caption={Tri rapide en Python}]
+def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    gauche = [x for x in arr if x < pivot]
+    milieu = [x for x in arr if x == pivot]
+    droite = [x for x in arr if x > pivot]
+    return quicksort(gauche) + milieu + quicksort(droite)
+
+if __name__ == "__main__":
+    data = [3, 6, 8, 10, 1, 2, 1]
+    print(quicksort(data))
+\end{lstlisting}
+
+\subsubsection{Java}
+
+\begin{lstlisting}[language=Java, caption={Liste chaînée générique en Java}]
+public class LinkedList<T> {
+
+    private static class Node<T> {
+        T data;
+        Node<T> next;
+
+        Node(T data) {
+            this.data = data;
+            this.next = null;
+        }
+    }
+
+    private Node<T> head;
+
+    public void add(T value) {
+        Node<T> newNode = new Node<>(value);
+        if (head == null) {
+            head = newNode;
+        } else {
+            Node<T> current = head;
+            while (current.next != null) current = current.next;
+            current.next = newNode;
+        }
+    }
+
+    public void print() {
+        Node<T> current = head;
+        while (current != null) {
+            System.out.print(current.data + " -> ");
+            current = current.next;
+        }
+        System.out.println("null");
+    }
+}
+\end{lstlisting}
+
+
+% ----------------------------------------------------------------
+\subsection{Citation}
+
+Voici un exemple de citation longue avec l'environnement \texttt{quote} :
+
+\begin{quote}
+    \textit{« Les programmes doivent être écrits pour que les gens les lisent,
+    et seulement accessoirement pour que les machines les exécutent. »}
+
+    \hfill --- Harold Abelson, \textit{Structure and Interpretation of Computer Programs}
+\end{quote}
+
+Pour une citation courte intégrée au texte, on utilise les guillemets français :
+\og L'algorithmique est l'art de résoudre des problèmes par des étapes finies. \fg{}
+
+% ----------------------------------------------------------------
+\subsection{Tableau}
+
+Le tableau~\ref{tab:comparaison} présente une comparaison de complexités algorithmiques.
+
+\begin{table}[ht]
+    \centering
+    \caption{Comparaison de complexités algorithmiques}
+    \label{tab:comparaison}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Algorithme}  & \textbf{Meilleur cas} & \textbf{Cas moyen} & \textbf{Pire cas} & \textbf{Mémoire} \\
+        \midrule
+        Tri par insertion    & $O(n)$                & $O(n^2)$           & $O(n^2)$          & $O(1)$           \\
+        Tri fusion           & $O(n \log n)$         & $O(n \log n)$      & $O(n \log n)$     & $O(n)$           \\
+        Tri rapide           & $O(n \log n)$         & $O(n \log n)$      & $O(n^2)$          & $O(\log n)$      \\
+        Tri par tas          & $O(n \log n)$         & $O(n \log n)$      & $O(n \log n)$     & $O(1)$           \\
+        Recherche binaire    & $O(1)$                & $O(\log n)$        & $O(\log n)$       & $O(1)$           \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------
+\subsection{Image}
+
+La figure~\ref{fig:logo} illustre le logo de l'école.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.35\textwidth]{./logos/logoEnsiie.png}
+    \caption{Logo de l'ENSIIE}
+    \label{fig:logo}
+\end{figure}
+
+Pour insérer deux images côte à côte :
+
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{./logos/logoEnsiie.png}
+        \caption{Logo école}
+        \label{fig:logo-ecole}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.35\textwidth]{./logos/logoRTE.png}
+        \caption{Logo entreprise}
+        \label{fig:logo-rte}
+    \end{minipage}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{Mathématiques}
+
+Une formule intégrée au texte : la complexité est en $O(n \log n)$.
+
+Une formule centrée avec numéro :
+\begin{equation}
+    \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k} = (x + y)^n
+    \label{eq:binome}
+\end{equation}
+
+Un système d'équations :
+\begin{align}
+    f(x)  &= x^2 + 3x - 4  \\
+    f'(x) &= 2x + 3         \\
+    f'(x) = 0 &\implies x = -\tfrac{3}{2}
+\end{align}
+
+% ----------------------------------------------------------------
+\subsection{Listes}
+
+\subsubsection{Liste à puces}
+\begin{itemize}
+    \item Premier élément
+    \item Deuxième élément
+    \begin{itemize}
+        \item Sous-élément
+        \item Sous-élément
+    \end{itemize}
+    \item Troisième élément
+\end{itemize}
+
+\subsubsection{Liste numérotée}
+\begin{enumerate}
+    \item Étape une
+    \item Étape deux
+    \item Étape trois
+\end{enumerate}
