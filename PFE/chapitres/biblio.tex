@@ -1,6 +1,79 @@
 % Fichier biblio.tex
-\section{Bibliographie}
+% Consignes §4.2 : « La bibliographie comprend l'ensemble des sources du
+% document : rapport interne, article scientifique, brevet, site web… tout
+% document permettant de justifier une décision. A minima des pages faisant
+% référence aux technologies utilisées. »
+%
+% Deux options :
+%   (a) liste manuelle ci-dessous — simple, suffisant pour ~20 entrées
+%   (b) biblatex + biber — préférable si la liste grossit ou si le tuteur
+%       attend des citations \cite{} dans le corps
+% L'ossature ci-dessous est en (a) ; la bascule en (b) est triviale.
 
-\subsection{Sous-section}
+\section*{Bibliographie}
+\addcontentsline{toc}{section}{Bibliographie}
 
-Contenu.
+\subsection*{L'écosystème PowSyBl}
+
+\begin{itemize}
+    \item PowSyBl --- site du projet. \url{https://www.powsybl.org/}
+    \item PowSyBl Core --- modèle IIDM et \textit{network modifications}.
+          \url{https://github.com/powsybl/powsybl-core}
+    \item PowSyBl Diagram --- génération des schémas unifilaires et des
+          \textit{network area diagrams}.
+          \url{https://github.com/powsybl/powsybl-diagram}
+    \item PowSyBl Network Viewer --- composants TypeScript d'affichage.
+          \url{https://github.com/powsybl/powsybl-network-viewer}
+    \item pypowsybl --- liaison Python.
+          \url{https://github.com/powsybl/pypowsybl}
+    \item Guide de contribution PowSyBl.
+          \url{https://github.com/powsybl/.github/blob/main/CONTRIBUTING.md}
+    % TODO ajouter : la référence de la contribution amont (PR ou commit)
+\end{itemize}
+
+\subsection*{Gouvernance et licence}
+
+\begin{itemize}
+    \item LF Energy --- fondation hébergeant PowSyBl.
+          \url{https://www.lfenergy.org/}
+    \item Mozilla Public License 2.0.
+          \url{https://www.mozilla.org/en-US/MPL/2.0/}
+\end{itemize}
+
+\subsection*{Technologies employées}
+
+\begin{itemize}
+    \item TypeScript. \url{https://www.typescriptlang.org/}
+    \item Vite --- outil de construction du composant.
+          \url{https://vite.dev/}
+    \item Spring Boot --- backend de démonstration.
+          \url{https://spring.io/projects/spring-boot}
+    \item React --- application de démonstration.
+          \url{https://react.dev/}
+    \item SVG.js et svg.panzoom.js --- affichage et navigation du SVG.
+          \url{https://svgjs.dev/}
+    \item GraalVM Native Image --- compilation native, à l'origine de la
+          contrainte sur pypowsybl.
+          \url{https://www.graalvm.org/latest/reference-manual/native-image/}
+\end{itemize}
+
+\subsection*{Domaine métier et formats}
+
+\begin{itemize}
+    % TODO à compléter selon l'état de l'art du chapitre 1.4 :
+    %   - CIM / CGMES (IEC 61970) pour l'échange de modèles de réseau
+    %   - documentation RTE sur le réseau de transport
+    %   - éventuels articles sur la génération automatique de schémas
+    %     unifilaires (algorithmes de layout)
+    \item \textit{À compléter avec les sources de l'état de l'art (§1.4).}
+\end{itemize}
+
+\subsection*{Documents du projet}
+
+\begin{itemize}
+    \item Sujet de projet de fin d'études, déposé et validé, 2026.
+    \item Documentation technique du composant \texttt{network-editor}
+          (référence du code, interne au projet).
+    \item Problématiques, écosystème et contribution
+          (document de synthèse, interne au projet).
+\end{itemize}

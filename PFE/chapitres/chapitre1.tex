@@ -1,10 +1,74 @@
-% Fichier chapitre1.tex
-\section{Titre du chapitre 1}
+% Fichier chapitre1.tex — Contexte technique et état de l'art
+% Cible : 8 pages.
+% Objectif consignes : « contextualiser en donnant un état de l'art ».
+% Registre : pédagogique, aucun prérequis. Tout terme non courant est défini.
 
-\subsection{Sous-section}
+\section{Contexte technique et état de l'art}
 
-Contenu.
+% ----------------------------------------------------------------
+\subsection{Modéliser un réseau électrique}
 
-\subsubsection{Sous-sous-section}
+% ~2 p. Définir, sans prérequis :
+%   - ce qu'est un modèle de réseau, et à quoi il sert chez RTE
+%   - IIDM : Network, VoltageLevel, Connectable, Switch
+%   - la notion de NŒUD : un entier, un point de connectivité
+%   - node/breaker vs bus/breaker, et pourquoi seul node/breaker permet
+%     de parler d'un emplacement libre (source : socle §3.1)
+%   - vocabulaire : travée (bay), départ, jeu de barres, appareil de coupure
+% Une figure vaut mieux qu'un paragraphe ici : schéma d'une travée simple.
 
-Contenu.
+\subsubsection{Le modèle IIDM}
+
+\subsubsection{Topologie : \textit{node/breaker} et \textit{bus/breaker}}
+
+% ----------------------------------------------------------------
+\subsection{L'écosystème PowSyBl}
+
+% ~2 p. Source : socle §1.1 et §1.2.
+%   - PowSyBl = Power System Blocks ; framework Java open source
+%   - gouvernance LF Energy / Linux Foundation ; licence MPL-2.0
+%     (copyleft faible PAR FICHIER : expliquer ce que cela implique
+%      pour un contributeur industriel — c'est un point de recul apprécié)
+%   - cartographie : powsybl-core, powsybl-diagram, powsybl-network-viewer,
+%     pypowsybl. Reprendre le diagramme mermaid du socle §1.2 en TikZ.
+%   - les deux couches npm : network-viewer-core (moteur) / network-viewer (React)
+
+\subsubsection{Un framework open source porté par la Linux Foundation}
+
+\subsubsection{Les briques en jeu dans ce projet}
+
+% ----------------------------------------------------------------
+\subsection{Le schéma unifilaire}
+
+% ~1,5 p. Source : documentation technique §2 et §3, TRÈS resserré.
+%   - ce que powsybl-sld produit : un SVG + un fichier de métadonnées JSON
+%   - le rôle du moteur de layout : c'est LUI qui décide des positions
+%     (poser ici l'idée qui deviendra la contrainte fondatrice du ch. 2)
+%   - ce que contiennent les métadonnées : nodes, wires — pas plus
+% NE PAS détailler l'échappement des identifiants ici : c'est un obstacle,
+% il a sa place au ch. 3.
+
+% ----------------------------------------------------------------
+\subsection{État de l'art : éditer un réseau aujourd'hui}
+
+% ~2,5 p. SECTION À DOCUMENTER DE ZÉRO — la seule vraie recherche
+% bibliographique du rapport. Exigence explicite des consignes.
+% Pistes à couvrir :
+%   - l'existant PowSyBl : scripts pypowsybl / powsybl-core, la boucle
+%     écrire -> exécuter -> recharger, et son coût en phase d'étude
+%   - les NetworkModification de powsybl-core : CreateFeederBay,
+%     RemoveFeederBay, MoveFeederBay, CreateCouplingDevice
+%     -> le modèle sait déjà modifier ; ce qui manque est l'interaction
+%   - les éditeurs graphiques hors PowSyBl : outils propriétaires des
+%     gestionnaires de réseau, éditeurs CIM/CGMES, solutions académiques
+%   - les éditeurs de graphe génériques du web (mxGraph/draw.io, JointJS,
+%     yFiles) : pourquoi ils ne conviennent pas — ils supposent que
+%     l'éditeur possède la géométrie
+% CONCLURE : aucune brique d'édition interactive dans l'écosystème, et
+% la raison pour laquelle ce n'est pas un simple oubli.
+
+\subsubsection{Modifier un réseau par script}
+
+\subsubsection{Les éditeurs graphiques existants}
+
+\subsubsection{Le manque identifié}

@@ -1,6 +1,34 @@
 % Fichier conclusion.tex
-\section{Conclusion}
+% CONTRAINTE STRICTE DES CONSIGNES : 1 PAGE MAXIMUM.
+% Doit se lire à la suite de l'introduction de façon cohérente.
+% NE PAS y mettre de bilan personnel — les consignes l'excluent explicitement.
+% Le bilan personnel a son fichier dédié : bilan-personnel.tex
 
-\subsection{Sous-section}
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
 
-Contenu.
+% Quatre mouvements, une page en tout :
+%
+% 1. LA PROBLÉMATIQUE EST-ELLE RÉSOLUE ?
+%    Rappeler la question posée en introduction — doter PowSyBl d'une capacité
+%    d'édition interactive sans sacrifier la réutilisabilité ni la cohérence
+%    du modèle — et y répondre franchement.
+%    Oui pour l'édition d'un poste : supprimer, créer une injection, poser une
+%    travée neuve, modifier des propriétés, le tout validé sur un réseau réel
+%    de 6 510 voltage levels.
+%
+% 2. À QUEL PRIX
+%    Le glisser-déposer initialement prévu a été écarté au profit d'un modèle
+%    d'intentions, parce que la géométrie d'un schéma unifilaire n'appartient
+%    pas à l'éditeur. C'est la principale difficulté imprévue du projet.
+%
+% 3. CE QUI RESTE
+%    Trois gestes modélisés et non implémentés (reposer un appareil, créer un
+%    coupleur, déplacer une travée) ; les branches inter-postes ; une suite de
+%    tests automatisés. Tout existe déjà côté powsybl-core : le travail
+%    restant est un mapping cible -> NetworkModification.
+%
+% 4. LA SUITE LOGIQUE
+%    La contribution amont, une fois intégrée, rend l'information disponible
+%    pour tout l'écosystème. Le composant est prêt à être proposé à la
+%    communauté PowSyBl.

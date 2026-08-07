@@ -1,0 +1,88 @@
+% Fichier chapitre5.tex — Validation, résultats et limites
+% Cible : 6 pages.
+% Les §5.3 et §5.5 adressent directement la note « valeur ajoutée » :
+% projet mené à bien ET réutilisable par l'entreprise.
+% RÈGLE : aucun chiffre inventé. Toute mesure vient de
+% documentation-technique.md §8.3, dont les valeurs ont été rejouées.
+
+\section{Validation, résultats et limites}
+
+% ----------------------------------------------------------------
+\subsection{Protocole de validation}
+
+% ~1 p.
+%   - deux jeux d'essai : la fixture du poste S1 du réseau « four substations »
+%     (81 nœuds, 88 fils, 24 flèches de puissance) pour les mesures fines,
+%     et un réseau RTE réel — 5 326 postes, 6 510 voltage levels, 8 661 lignes,
+%     80 Mo, ~40 s de chargement — pour l'épreuve d'échelle
+%   - la méthode : les invariants sont vérifiés par des mesures reproductibles
+%     sur la fixture ; EditorModel n'ayant aucune dépendance DOM, il s'exécute
+%     seul sous Node
+%   - DIRE HONNÊTEMENT qu'il n'y a pas de suite de tests automatisés à ce jour,
+%     et pourquoi (c'est repris en limite au §5.4)
+
+% ----------------------------------------------------------------
+\subsection{Résultats mesurés}
+
+% ~1,5 p. Tableau de synthèse. Reprendre documentation technique §8.3 :
+%   - résolution : 26/26 nœuds fictifs nommés, 41/81 nœuds nommés au total
+%   - classification : 48 EQUIPMENT + 3 BUSBAR au chargement
+%   - portée de travée : LD4 -> 6 nœuds, 7 fils
+%   - placement : S1VL1_BBS -> 30, S1VL2_BBS1 -> 110, .A.ZA 6_1 -> 60
+%   - insertion : clic entre 60 et 70 -> 65 ; entre 70 et 71 -> abstention
+%   - effet réseau : 37 -> 43 nœuds, 1 disjoncteur + 2 sectionneurs
+%   - change set appliqué en un appel : {applied: 2, failed: null}
+%   - annulation : DOM restauré à l'identique
+% Chaque ligne indique la source de la mesure.
+
+% ----------------------------------------------------------------
+\subsection{Atteinte du cahier des charges}
+
+% ~1,5 p. LE TABLEAU LE PLUS REGARDÉ DU RAPPORT.
+% Reprendre les cinq livrables du §2.1 et statuer sur chacun :
+%
+%   1. Édition visuelle .............. PARTIELLEMENT — voir l'écart ci-dessous
+%   2. Édition des propriétés ........ ATTEINT
+%   3. Assistance à la modélisation .. ATTEINT (travée complète générée à
+%      partir d'une intention de haut niveau)
+%   4. Gestion d'état et synchro ..... ATTEINT (change set, pile, annulation)
+%   5. Intégrabilité et contribution . DÉPASSÉ — le sujet demandait une
+%      préparation, la contribution amont a été faite
+%
+% PUIS LES DEUX ÉCARTS, ARGUMENTÉS :
+%   - le glisser-déposer prévu au sujet n'a pas été retenu : la position
+%     appartient au layout (ch. 2.2). Ce n'est pas un renoncement mais le
+%     résultat d'une analyse ; renvoyer au ch. 2.2.
+%   - les branches inter-postes (CreateBranchFeederBays) sont hors périmètre :
+%     deux cibles dans deux diagrammes, donc une machine à états de sélection
+%     multi-étapes. C'est un problème d'interaction, pas de modèle.
+%
+% Ne pas minimiser ces écarts : les assumer explicitement est ce qui les
+% transforme en démonstration de recul.
+
+% ----------------------------------------------------------------
+\subsection{Limites connues}
+
+% ~1 p. Source : socle §6.2.
+%   - trois gestes modélisés mais non implémentés : CREATE_SWITCH,
+%     CREATE_COUPLING, MOVE_BAY. Le prédicat les annonce, la démo les grise :
+%     la feuille de route est lisible dans l'interface.
+%   - les abstentions volontaires : travée neuve sans place, résolution
+%     ambiguë. Préférer ne rien dire à dire faux.
+%   - pas de tests automatisés à ce jour
+%   - un init() du viewer efface les décorations de l'éditeur
+%   - une seule cible par nœud dessiné : vrai aujourd'hui, non garanti sur un
+%     réseau exotique
+
+% ----------------------------------------------------------------
+\subsection{Réutilisabilité par l'entreprise}
+
+% ~1 p. RÉPOND DIRECTEMENT À UN CRITÈRE DE NOTATION.
+%   - surface publique réduite et documentée ; l'interne reste interne
+%   - aucune dépendance de framework imposée à l'hôte : le composant
+%     s'embarque dans n'importe quelle application de l'écosystème
+%   - aucun texte traduisible embarqué : l'hôte garde la main sur ses libellés
+%   - la contribution amont bénéficie à TOUT l'écosystème, pas seulement à ce
+%     composant : tout éditeur SLD futur et tout outil de diagnostic en profite
+%   - le change set est un format, pas une implémentation : un autre backend
+%     peut l'appliquer

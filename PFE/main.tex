@@ -43,17 +43,21 @@
 %% ============================================================
 %% VARIABLES DU RAPPORT
 %% ============================================================
-\def\rapportTitre{Editeur de réseau électrique}
-\def\rapportSousTitre{Projet de fin d'étude}
-\def\rapportAnnee{2024--2025}
+\def\rapportTitre{Éditeur de réseau électrique}
+\def\rapportSousTitre{Développement d'un \textit{Network Editor} intégrable pour PowSyBl}
+\def\rapportAnnee{2025--2026}
+\def\datesProjet{juillet 2026 --- décembre 2026}
 \def\eleve{Clément Leclerc}
 \def\tuteurEcole{Mathilde Mougeot}
-\def\tuteurEntreprise{Florian DUPUY}
+\def\tuteurEntreprise{Florian Dupuy}
 \def\logoEcole{./logos/logoEnsiie.png}
 \def\logoEntreprise{./logos/logoRTE.png}
 
-\def\introRte{./images/intro_rte.png}
-\def\powsybl{./images/powsybl.png}
+\def\introRte{intro_rte.jpg}
+\def\powsybl{powsybl.png}
+
+%% Les images sont cherchées ici ; voir \figureOuPlaceholder plus bas.
+\graphicspath{{./images/}{./logos/}}
 
 
 
@@ -128,9 +132,38 @@
 
 
 %% ============================================================
+%% IMAGE TOLÉRANTE AUX FICHIERS MANQUANTS
+%% ============================================================
+%% Tant qu'une figure n'a pas été produite, le document compile quand même
+%% et affiche un cadre nommant le fichier attendu.
+%% Usage : \figureOuPlaceholder{largeur}{fichier}
+\newcommand{\figureOuPlaceholder}[2]{%
+    \IfFileExists{./images/#2}%
+        {\includegraphics[width=#1]{#2}}%
+        {\fbox{\parbox{0.9\textwidth}{\centering\vspace{1.5cm}%
+         \textbf{Figure à produire :} \texttt{images/#2}\vspace{1.5cm}}}}%
+}
+
+
+%% ============================================================
 %% BLOCS DE CODE
 %% ============================================================
 
+%% TypeScript n'est pas connu de listings : on le définit.
+\lstdefinelanguage{typescript}{
+    morekeywords={abstract,as,async,await,break,case,catch,class,const,continue,
+                  declare,default,delete,do,else,enum,export,extends,false,finally,
+                  for,from,function,get,if,implements,import,in,instanceof,interface,
+                  let,new,null,of,private,protected,public,readonly,return,set,static,
+                  super,switch,this,throw,true,try,type,typeof,undefined,var,void,
+                  while,yield,number,string,boolean,any,unknown,never,Map,Set,Readonly},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]",
+    morestring=[b]`,
+}
 
 %% Support des caractères accentués dans les blocs de code
 \lstset{literate=
@@ -147,9 +180,9 @@
     {Ç}{{\c{C}}}1,
 }
 
-%% Style par défaut (changer "language=")
+%% Style par défaut (changer "language=" : typescript, Java…)
 \lstset{
-    language=python,
+    language=typescript,
     backgroundcolor=\color{codebg},
     commentstyle=\color{codegreen}\itshape,
     keywordstyle=\color{codekw}\bfseries,
@@ -213,7 +246,9 @@
     \rule{\linewidth}{0.5mm}
 
     \vspace{1cm}
-    {\large \today \par}
+    {\large Projet mené de \datesProjet \par}
+    \vspace{0.3cm}
+    {\normalsize \today \par}
 
     \vfill
 
@@ -244,23 +279,33 @@
 \end{center}
 \end{titlepage}
 
+%% ---- REMERCIEMENTS ----
+\include{./chapitres/remerciements}
+
 %% ---- TABLE DES MATIÈRES ----
 \newpage
 \thispagestyle{empty}
 \tableofcontents
 
 %% ---- CORPS DU RAPPORT ----
+%% Ordre imposé par les consignes ensIIE §4.2 :
+%%   introduction -> corps -> conclusion -> annexe DDRS -> bibliographie
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
-\include{./chapitres/introduction} %% PRESENTATION ENTREPRISE/EQUIPES + PROBLEMATIQUE DU PFE + STRUCTURE DU RAPPORT
-\include{./chapitres/chapitre1}  %% CHOIX DE LA STACK TECHNIQUE
-\include{./chapitres/chapitre2}  %% DETAILS DES FONCTIONNALITES
-\include{./chapitres/conclusion}  %% BILAN : PROBLÈMATIQUE RÉSOLUE ?  POSSIBILITE D'AMELIORATION/PERSPECTIVES
-\include{./chapitres/biblio}  %% BIBLIOGRAPHIE : REF AUX TECHNOS UTILISEES, LIENS VERS SOURCES....
-\include{./chapitres/ddrs}  %% ANNEXE DDRS : impacts environnementaux, résponsabilité societale, reflexion personnelle
+\include{./chapitres/introduction}      %% Entreprise, équipe, enjeux, problématique, plan
+\include{./chapitres/chapitre1}         %% Contexte technique et état de l'art
+\include{./chapitres/chapitre2}         %% Analyse du besoin et conception
+\include{./chapitres/chapitre3}         %% Obstacles rencontrés et contribution open source
+\include{./chapitres/chapitre4}         %% Réalisation
+\include{./chapitres/chapitre5}         %% Validation, résultats et limites
+\include{./chapitres/conclusion}        %% 1 PAGE MAXIMUM, sans bilan personnel
+\include{./chapitres/bilan-personnel}   %% Section dédiée, autorisée par les consignes
+\include{./chapitres/ddrs}              %% ANNEXE DDRS — OBLIGATOIRE : son absence annule la note
+\include{./chapitres/biblio}            %% Références des technologies et sources
 
-\include{./chapitres/exemples}
+%% Aide-mémoire LaTeX — NE PAS inclure dans le rendu final.
+%\include{./chapitres/exemples}
 
 \end{document}

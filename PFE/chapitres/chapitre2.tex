@@ -1,6 +1,98 @@
-% Fichier chapitre2.tex
-\section{Titre du chapitre 2}
+% Fichier chapitre2.tex — Analyse du besoin et conception
+% Cible : 10 pages.
+% Objectif consignes : « motivée : s'il y a des solutions alternatives, il faut
+% expliquer pourquoi la solution choisie a été conservée ». C'est LE chapitre
+% qui répond à cette exigence.
 
-\subsection{Sous-section}
+\section{Analyse du besoin et conception}
 
-Contenu.
+% ----------------------------------------------------------------
+\subsection{Le cahier des charges}
+
+% ~1 p. Reprendre les cinq livrables du sujet déposé et validé :
+%   1. édition visuelle (création, suppression, connexion)
+%   2. édition des propriétés
+%   3. assistance à la modélisation (déduire disjoncteurs et sectionneurs
+%      à partir d'une intention de haut niveau)
+%   4. gestion d'état et synchronisation graphique <-> modèle
+%   5. intégrabilité, et préparation d'une contribution open source
+% Les énoncer ici permet d'y revenir au §5.3 pour mesurer l'atteinte.
+
+% ----------------------------------------------------------------
+\subsection{La contrainte fondatrice : la position appartient au layout}
+
+% ~2 p. LE MOMENT FORT DU RAPPORT. À traiter franchement.
+%
+% Le sujet déposé prévoyait du GLISSER-DÉPOSER. La découverte, en cours de
+% projet, qu'un équipement n'a pas de position propre — elle est calculée par
+% le moteur de layout de powsybl-sld, qui arbitre tout le poste — invalide
+% cette hypothèse : dessiner localement reviendrait à inventer une position
+% que la régénération suivante démentirait.
+%
+% Énoncer le principe qui en découle :
+%   « Le composant ne modifie jamais le réseau. Il produit un change set —
+%     une liste d'intentions — qu'un backend applique. »
+% Puis ses quatre conséquences (socle §2.1) : ni position, ni identifiant,
+% ni numéro de nœud inventés ; la vérité après application est au backend.
+%
+% Ne pas présenter cela comme un renoncement mais comme un résultat d'analyse :
+% c'est ce que le jury note sous « autonomie » et « prise de recul ».
+
+% ----------------------------------------------------------------
+\subsection{Trois architectures comparées}
+
+% ~2,5 p. Exigence « motivée ». Construire un tableau de comparaison.
+%
+%   (a) Éditeur autonome qui dessine
+%       + retour visuel immédiat
+%       - invente une position, démentie à la régénération
+%       - duplique le moteur de layout côté client
+%
+%   (b) Régénération serveur à chaque geste
+%       + toujours fidèle
+%       - latence à chaque clic ; annulation impossible sans transaction
+%       - charge serveur (un layout complet par geste)
+%
+%   (c) Change set client, appliqué par le backend  <- RETENU
+%       + annulation/rétablissement locaux et gratuits
+%       + un seul appel réseau pour n modifications
+%       + le dessin reste celui du layout, jamais inventé
+%       - une création n'est pas visible immédiatement (marqueur d'intention)
+%
+% Critères du tableau : fidélité du dessin, latence, annulation, charge
+% serveur, complexité du composant. Conclure sur (c) et assumer son coût.
+
+% ----------------------------------------------------------------
+\subsection{L'abstraction retenue : le modèle de cibles}
+
+% ~2 p. Source : documentation technique §1.3 et §5.1.
+%   - les quatre natures : NODE, GAP, BUSBAR, EQUIPMENT
+%   - ce que chacune désigne et ce qu'elle porte (tableau)
+%   - le prédicat unique availableOperations(target) : une seule fonction
+%     alimente le menu de l'hôte, la validation des appels et la feuille
+%     de route. Il n'existe aucun second endroit où un type est testé.
+% C'est ici que le listing de availableOperations se justifie : la signature
+% EST le propos. Une des trois seules exceptions à la règle « pas de code ».
+
+% ----------------------------------------------------------------
+\subsection{La frontière avec l'application hôte}
+
+% ~1,5 p. Source : socle §5.2.
+%   - le découpage powsybl lui-même : network-viewer-core (moteur, sans React)
+%     et network-viewer (intégration React) — modèle copié délibérément
+%   - trois règles : le moteur ignore le framework ; aucun texte traduisible
+%     n'est livré ; mais les constantes de domaine, elles, s'exportent
+%   - conséquence : le composant ne rend AUCUN formulaire, il publie un
+%     schéma de propriétés en données nues
+% Lien avec la note « réutilisable par l'entreprise ».
+
+% ----------------------------------------------------------------
+\subsection{Choix technologiques}
+
+% ~1 p.
+%   - TypeScript, sans framework imposé à l'hôte
+%   - réutilisation de SingleLineDiagramViewer plutôt que réécriture
+%   - backend Java (Spring Boot) plutôt que Python : imposé par la
+%     compilation native GraalVM de pypowsybl (détaillé au ch. 3.4)
+% Chaque choix en une phrase + sa justification. Renvoyer au ch. 3 pour
+% les obstacles qui ont forcé certains d'entre eux.

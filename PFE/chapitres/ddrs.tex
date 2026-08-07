@@ -1,6 +1,81 @@
-% Fichier ddrs.tex
-\section{Annexe DDRS}
+% Fichier ddrs.tex — ANNEXE DDRS
+%
+% ####################################################################
+% #  OBLIGATOIRE. Consignes ensIIE §4.2 :                            #
+% #  « En cas d'absence d'annexe DDRS dans le rapport final,         #
+% #    la note du projet de fin d'études sera nulle. »               #
+% #  Vaut 2 points sur 20. Doit être placée APRÈS la conclusion.     #
+% #  Doit AUSSI être clairement mentionnée pendant la soutenance,    #
+% #  sinon le jury peut refuser de noter l'oral.                     #
+% ####################################################################
+%
+% Cible : 4 pages.
+% Deux volets imposés — Développement Durable (impacts environnementaux) et
+% Responsabilité Sociétale (bien-être, égalité, gestion des problèmes) — puis
+% une réflexion personnelle sur le projet lui-même.
 
-\subsection{Sous-section}
+\section*{Annexe --- Développement durable et responsabilité sociétale}
+\addcontentsline{toc}{section}{Annexe --- DDRS}
 
-Contenu.
+% ----------------------------------------------------------------
+\subsection*{Le développement durable chez RTE}
+
+% ~1 p. À DOCUMENTER — sources publiques RTE (rapport RSE, bilan carbone,
+% trajectoire bas carbone) ou documents internes.
+% Pistes :
+%   - la raison d'être de RTE et le rôle du réseau dans la transition :
+%     un réseau de transport est la condition d'accès des renouvelables
+%   - les études prospectives (« Futurs énergétiques ») comme contribution
+%     à la décision publique
+%   - actions concrètes : trajectoire de réduction des émissions, SF6 dans
+%     l'appareillage haute tension, empreinte des postes, écoconception
+%   - le numérique : consommation des datacenters, sobriété logicielle
+% Citer des chiffres SOURCÉS. Ne rien inventer : mieux vaut trois faits
+% vérifiables qu'une page de généralités.
+
+% ----------------------------------------------------------------
+\subsection*{La responsabilité sociétale chez RTE}
+
+% ~1 p. À DOCUMENTER.
+% Pistes :
+%   - entreprise régulée chargée d'une mission de service public : garantir
+%     l'alimentation avec la même qualité sur tout le territoire — l'égalité
+%     d'accès est inscrite dans la mission elle-même
+%   - conditions de travail, sécurité des intervenants sur le réseau
+%   - égalité professionnelle, accords d'entreprise, index d'égalité
+%   - la formation continue, dont ce PFE est lui-même un exemple
+%   - l'ouverture des données et du code : PowSyBl comme bien commun
+
+% ----------------------------------------------------------------
+\subsection*{Le projet au regard du DDRS}
+
+% ~1 p. Base fournie par la section DDRS du sujet déposé.
+%   - l'open source comme COMMUN NUMÉRIQUE de la transition énergétique :
+%     le projet s'inscrit dans la stratégie de RTE au sein de LF Energy
+%   - la contribution amont bénéficie à tous les gestionnaires de réseau qui
+%     utilisent PowSyBl, pas seulement à RTE : c'est une mutualisation d'effort
+%   - en outillant la modélisation, le projet soutient les travaux de
+%     planification nécessaires au raccordement des renouvelables
+%   - la réutilisabilité comme sobriété : un composant partagé évite que
+%     chaque acteur réécrive le même outil
+
+% ----------------------------------------------------------------
+\subsection*{Réflexion personnelle}
+
+% ~1 p. EXIGENCE EXPLICITE des consignes. L'honnêteté prime sur le bilan
+% flatteur — le jury note ici la capacité de recul, pas l'enthousiasme.
+%
+% Questions auxquelles répondre :
+%   - le projet est-il neutre, positif ou négatif du point de vue DDRS ?
+%   - qu'est-ce qui n'a pas été anticipé ? Par exemple :
+%       * chaque application de change set déclenche un recalcul complet de
+%         layout côté serveur — quel coût sur un réseau de 6 510 VL, et
+%         aurait-on pu concevoir autrement ?
+%       * le choix d'un backend Java plutôt que Python a-t-il un coût
+%         énergétique ou seulement un coût de développement ?
+%       * une réflexion DDRS a-t-elle eu lieu AVANT la définition du sujet,
+%         ou est-elle reconstruite après coup ? Le dire si c'est le cas.
+%   - est-ce cohérent avec ce qui a été affirmé de l'entreprise plus haut ?
+%
+% Les consignes précisent qu'en l'absence d'aspect DDRS évident, il faut
+% bien argumenter — l'argumentation elle-même est ce qui est noté.
