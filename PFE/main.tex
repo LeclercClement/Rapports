@@ -6,8 +6,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{lmodern}          % Meilleure qualité de police vectorielle
-\usepackage{microtype}        % Optimisation typographique (crénage, justification)
+\usepackage{lmodern}
+\usepackage{microtype}
 
 %% Mise en page
 \usepackage{geometry}
@@ -16,6 +16,7 @@
 %% Graphiques et couleurs
 \usepackage{graphicx}
 \usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds}
 \usepackage{xcolor}
 
 %% Mathématiques
@@ -38,6 +39,7 @@
 \usepackage{hyperref}
 \usepackage{titlesec}
 \usepackage{caption}
+\usepackage{subcaption}
 
 
 %% ============================================================
@@ -55,6 +57,8 @@
 
 \def\introRte{intro_rte.jpg}
 \def\powsybl{powsybl.png}
+\def\nodeBreaker{nodeBreakerTopology.pdf}
+\def\busBreaker{busBreakerTopology.pdf}
 
 %% Les images sont cherchées ici ; voir \figureOuPlaceholder plus bas.
 \graphicspath{{./images/}{./logos/}}

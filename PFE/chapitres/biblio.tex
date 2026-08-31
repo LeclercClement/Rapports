@@ -60,12 +60,37 @@
 \subsection*{Domaine métier et formats}
 
 \begin{itemize}
-    % TODO à compléter selon l'état de l'art du chapitre 1.4 :
-    %   - CIM / CGMES (IEC 61970) pour l'échange de modèles de réseau
-    %   - documentation RTE sur le réseau de transport
-    %   - éventuels articles sur la génération automatique de schémas
-    %     unifilaires (algorithmes de layout)
-    \item \textit{À compléter avec les sources de l'état de l'art (§1.4).}
+    \item Modifications de réseau (\textit{network modifications}) de
+          powsybl-core --- \texttt{CreateFeederBay},
+          \texttt{CreateBranchFeederBays}, \texttt{CreateCouplingDevice},
+          \texttt{RemoveFeederBay}, \texttt{MoveFeederBay}.
+          \url{https://powsybl.readthedocs.io/projects/powsybl-core/en/latest/grid_features/network_modifications.html}
+    \item Schémas unifilaires --- moteurs de placement et paramètres de rendu.
+          \url{https://powsybl.readthedocs.io/projects/powsybl-diagram/latest/single_line_diagrams/}
+    \item Paquets npm du \textit{network viewer} :
+          \texttt{@powsybl/network-viewer} et
+          \texttt{@powsybl/network-viewer-core}.
+          \url{https://www.npmjs.com/package/@powsybl/network-viewer}
+    \item ENTSO-E --- \textit{Common Information Model} (CIM) et
+          \textit{Common Grid Model Exchange Specification} (CGMES).
+          \url{https://www.entsoe.eu/digital/common-information-model/}
+    \item CIMTool --- outillage libre de profilage et de validation CIM.
+          \url{https://github.com/cimug-org/CIMTool}
+    \item DIgSILENT PowerFactory --- logiciel d'étude propriétaire avec
+          éditeur de schéma intégré.
+          \url{https://www.digsilent.de/en/powerfactory.html}
+    \item GridCal --- outil libre d'analyse de réseau doté d'un éditeur
+          graphique. \url{https://github.com/SanPen/GridCal}
+    \item pandapower --- bibliothèque libre de modélisation et d'analyse de
+          réseaux. \url{https://www.pandapower.org/}
+    \item PyPSA --- \textit{Python for Power System Analysis}.
+          \url{https://pypsa.org/}
+    \item mxGraph / draw.io --- bibliothèque d'édition de diagrammes.
+          \url{https://github.com/jgraph/mxgraph}
+    \item JointJS --- bibliothèque JavaScript de diagrammes interactifs.
+          \url{https://www.jointjs.com/}
+    \item yFiles --- bibliothèque commerciale de visualisation de graphes.
+          \url{https://www.yworks.com/products/yfiles}
 \end{itemize}
 
 \subsection*{Documents du projet}
