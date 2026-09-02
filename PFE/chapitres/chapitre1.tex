@@ -1,32 +1,53 @@
-% Fichier chapitre1.tex — Contexte technique et état de l'art
-% Cible : 8 pages.
-% Objectif consignes : « contextualiser en donnant un état de l'art ».
-% Registre : pédagogique, aucun prérequis. Tout terme non courant est défini.
 
-\section{Contexte technique et état de l'art}
+\section{Contexte technique}
 
 % ----------------------------------------------------------------
 \subsection{Modéliser un réseau électrique}
 
-Un modèle de réseau est une représentation informatique d'un système électrique.
-Il décrit, d'une part, sa topologie (quels équipements existent et comment ils sont reliés entre eux) et, d'autre part, les
-caractéristiques physiques de ces équipements :( impédance, puissance active, intensité...)
-Différents formats existent pour décrire un réseau électrique (CIM-CGMES, UCTE-DEF, IIDM).
+Un modèle de réseau est une représentation informatique d'un système
+électrique. Il décrit, d'une part, sa topologie --- quels équipements existent
+et comment ils sont reliés entre eux --- et, d'autre part, les caractéristiques
+physiques de ces équipements : impédance, puissance active, intensité
+admissible, etc.
+
+Ce modèle est la matière première de toutes les études de réseau. Il alimente
+le calcul de répartition des flux (\emph{load flow}), qui détermine la tension
+en chaque point et la puissance transitant dans chaque ouvrage ; l'analyse de
+sécurité, qui vérifie que le réseau resterait exploitable après la perte d'un
+élément quelconque (critère dit \og N-1\fg{}); ou encore
+l'étude d'un raccordement, qui consiste précisément à ajouter au modèle un
+équipement qui n'existe pas encore et à en mesurer l'effet.
+
+Plusieurs formats servent à échanger ces modèles entre acteurs. CIM-CGMES
+(\emph{Common Grid Model Exchange Specification}), fondé sur le modèle commun
+d'information CIM (\emph{Common Information Model}), est le standard européen
+promu par l'ENTSO-E, l'association des gestionnaires de réseau de transport.
+UCTE-DEF est le format historique, plus ancien et plus simple, encore présent
+dans de nombreux jeux de données. Ces formats servent au transport de
+l'information mais ne sont pas ceux que manipulent les programmes de calcul.
+Ceux-ci travaillent sur un modèle interne, en mémoire, dans lequel les fichiers
+échangés sont convertis à l'import. Dans l'écosystème PowSyBl, ce modèle
+interne est IIDM.
 
 \subsubsection{Le modèle IIDM}
 
-IIDM (\emph{iTesla Internal Data Model}) est le modèle de données en mémoire
-de powsybl-core. Hérité du projet de recherche européen iTesla, il
-joue dans l'écosystème le rôle de langage commun : les formats d'échange du
-métier (CGMES, UCTE,...) y sont importés, les simulateurs le consomment,
-les outils de visualisation le restituent.
-Un réseau y est un graphe d'objets typés.
+IIDM (\emph{iTesla Internal Data Model}) est le modèle de données en mémoire de
+powsybl-core. Hérité du projet de recherche européen iTesla, il joue dans
+l'écosystème le rôle de langage commun : les formats d'échange du métier
+(CGMES, UCTE, etc.) y sont importés, les simulateurs le consomment, les outils
+de visualisation le restituent. Un réseau y est un graphe d'objets typés.
 
-Ce graphe est organisé hiérarchiquement. Un Substation représente un
-poste, c'est-à-dire un site géographique du réseau.
-il regroupe les niveaux de tension reliés entre eux par des transformateurs.
-Un VoltageLevel représente un niveau de tension de ce poste --- la partie exploitée à 400\,kV, par exemple.
-C'est à l'intérieur d'un VoltageLevel, que la topologie fine est décrite.
+Ce graphe est organisé hiérarchiquement.
+Un réseau (\texttt{Network}) contient des
+postes. Une \texttt{Substation} représente un poste, c'est-à-dire un site
+géographique du réseau ; elle regroupe les niveaux de tension reliés entre eux
+par des transformateurs. Un \texttt{VoltageLevel} représente un niveau de
+tension de ce poste (la partie exploitée à 400\,kV, par exemple).
+C'est à l'intérieur d'un \texttt{VoltageLevel} que la topologie fine est décrite.
+Les équipements eux-mêmes sont les feuilles de cette hiérarchie.
+
+Le tableau~\ref{tab:vocabulaire-iidm} récapitule la correspondance entre le
+vocabulaire d'exploitation, celui de la documentation PowSyB et les objets du modèle.
 
 \begin{table}[htbp]
     \centering
@@ -47,44 +68,57 @@ C'est à l'intérieur d'un VoltageLevel, que la topologie fine est décrite.
     \label{tab:vocabulaire-iidm}
 \end{table}
 
-\subsubsection{Topologie : \textit{node/breaker} et \textit{bus/breaker}}
+\subsubsection{Topologie : \emph{node/breaker} et \emph{bus/breaker}}
 
-IIDM offre deux représentations possible d'un poste électrique de finesse différentes.
+IIDM offre deux représentations possibles d'un même poste, de finesse
+différente. La figure~\ref{fig:topologies} montre un réseau décrit
+successivement dans l'une et dans l'autre.
 
-\vspace{0.5cm}
+\paragraph{La représentation \emph{node/breaker}} décrit l'appareillage tel
+qu'il existe physiquement. Son objet élémentaire est le nœud (\emph{node}) : un
+simple entier, local au niveau de tension. Un nœud ne porte rien, ni nom, ni
+position géométrique, ni tension. Ce n'est qu'un point de connectivité,
+c'est-à-dire un sommet de graphe. Les arêtes de ce graphe sont les appareils de
+coupure (\texttt{Switch}) et, là où deux points sont reliés en permanence sans
+appareil intercalé, de simples liaisons internes
+(\texttt{InternalConnection}). Chaque \texttt{Terminal} d'un équipement est
+rattaché à un nœud. La numérotation est arbitraire : elle n'exprime ni ordre,
+ni proximité, et n'a de sens qu'au sein d'un \texttt{VoltageLevel} donné.
 
-La première, dite \emph{node/breaker}, décrit l'appareillage tel qu'il existe physiquement.
-Son objet élémentaire est le nœud (\emph{node}) :
-un simple entier, local au niveau de tension. Un nœud ne porte rien, ni nom,
-ni position géométrique, ni tension. Ce n'est qu'un point de connectivité,
-c'est-à-dire un sommet de graphe.
-Les arêtes de ce graphe sont les appareils de coupure (\emph{Switch}) et,
-là où deux points sont reliés en permanence sans appareil intercalé, de simples liaisons internes (\emph{InternalConnection}).
-Chaque Terminal d'un équipement est rattaché à un nœud.
-La numérotation est arbitraire : elle n'exprime ni ordre, ni proximité, et n'a de sens qu'au sein d'un VoltageLevel donné.
+Sur la figure~\ref{fig:node-breaker}, le niveau de tension VL1 comporte deux
+jeux de barres, BBS1 et BBS2. Le groupe de production GN y est raccordé par un
+disjoncteur, BR1, puis par deux sectionneurs, DI1 et DI2, qui
+déterminent sur laquelle des deux barres il est effectivement posé : ici DI1
+est fermé et DI2 ouvert, donc GN est sur BBS1. Le transformateur TR, raccordé
+par BR4, est aiguillé de la même manière vers BBS2. La charge LD, elle, est
+séparée du reste par BR2, représenté ouvert.
 
-\vspace{0.5cm}
-
-La seconde représentation, dite \emph{bus/breaker}, est une vue simplifiée. La
+\paragraph{La représentation \emph{bus/breaker}} est une vue simplifiée. La
 maille de sectionneurs y disparaît : ne subsistent que des nœuds électriques
-nommés (\emph{Bus}), reliés entre eux par des disjoncteurs, et les
-équipements sont raccordés directement à un bus.
-Cette description est suffisante pour la simulation : un calcul de répartition des flux ne voit
-que des nœuds électriques.
+nommés (\texttt{Bus}), reliés entre eux par des disjoncteurs, et les
+équipements sont raccordés directement à un bus. Cette description est
+suffisante pour la simulation : un calcul de répartition des flux ne voit que
+des nœuds électriques.
+
+C'est ce que donne la figure~\ref{fig:bus-breaker} pour le même poste. Le choix
+d'aiguillage y a été résolu : GN se trouve sur le bus B1, TR sur le bus B2, et
+la charge LD, isolée par un disjoncteur ouvert, n'est raccordée à aucun bus. La
+même réalité physique est donc décrite à deux niveaux de détail, et le passage
+du premier au second se calcule à partir de l'état des appareils de coupure.
 
 \begin{figure}[htbp]
     \centering
     \begin{subfigure}[t]{0.49\textwidth}
         \centering
         \figureOuPlaceholder{\linewidth}{\nodeBreaker}
-        \caption{\textit{node/breaker} : tout l'appareillage est représenté.}
+        \caption{\emph{node/breaker} : tout l'appareillage est représenté.}
         \label{fig:node-breaker}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.49\textwidth}
         \centering
         \figureOuPlaceholder{\linewidth}{\busBreaker}
-        \caption{\textit{bus/breaker} : vue simplifiée.}
+        \caption{\emph{bus/breaker} : vue simplifiée.}
         \label{fig:bus-breaker}
     \end{subfigure}
     \caption{Un même réseau décrit dans les deux représentations.}
@@ -98,49 +132,68 @@ que des nœuds électriques.
 
 PowSyBl (\emph{Power System Blocks}) est un ensemble de bibliothèques libres
 dédiées à la modélisation, la simulation et la visualisation des réseaux
-électriques. Le cœur du projet est écrit en Java.
-Des liaisons vers d'autres langages et des composants web viennent s'y greffer.
-C'est un ensemble de briques que l'on assemble pour construire une application métier.
+électriques. Le cœur du projet est écrit en Java ; des liaisons vers d'autres
+langages et des composants web viennent s'y greffer. Ce ne sont pas des
+applications prêtes à l'emploi, mais des briques que l'on assemble pour
+construire un outil métier.
 
-\subsubsection{Un framework open source porté par la Linux Foundation}
+Les bibliothèques Java se consomment comme des dépendances Maven, les composants web comme des paquets
+\texttt{npm}. Une application n'installe ainsi que les briques dont elle a
+besoin, sans reprendre l'ensemble du projet --- c'est cette propriété qui rend
+possible, et souhaitable, l'ajout d'une brique nouvelle à l'écosystème plutôt
+que le développement d'un outil isolé.
+
+\subsubsection{Un projet open source porté par la Linux Foundation}
 
 Initié par RTE, PowSyBl est hébergé depuis 2018 par LF Energy, l'antenne de la
-Linux Foundation consacrée au secteur de l'énergie.
-Le projet est piloté par un comité technique, les évolutions passent par des propositions publiques et toute
-modification du code prend la forme d'une \emph{pull request} relue par des
-mainteneurs.
-RTE reste le contributeur principal, mais la communauté réunit d'autres gestionnaires de réseau et utilisateurs industriels.
+Linux Foundation consacrée au secteur de l'énergie. Le projet est piloté par un
+comité technique, les évolutions passent par des propositions publiques et
+toute modification du code prend la forme d'une \emph{pull request} relue par
+des mainteneurs. RTE reste le contributeur principal, mais la communauté réunit
+d'autres gestionnaires de réseau et utilisateurs.
 
 \subsubsection{Les briques en jeu dans ce projet}
 
-\noindent
-\textbf{powsybl-core} porte le modèle IIDM décrit plus haut, les convertisseurs
-vers les formats d'échange, les interfaces de calcul et les modification du réseau.
-
-\noindent
-\textbf{powsybl-diagram} produit les représentations graphiques : schémas
-unifilaires de poste et \emph{network area diagrams}, vues simplifiées d'une
-zone du réseau.
-
-\noindent
-\textbf{pypowsybl} expose powsybl-core à Python.
-
-\noindent
-\textbf{powsybl-network-viewer} rassemble les composants TypeScript qui
-affichent ces diagrammes dans un navigateur.
+\begin{description}
+    \item[powsybl-core] porte le modèle IIDM décrit plus haut, les
+        convertisseurs vers les formats d'échange, les interfaces de calcul et
+        les modifications de réseau.
+    \item[powsybl-diagram] produit les représentations graphiques : schémas
+        unifilaires de poste et \emph{network area diagrams}, vues simplifiées
+        d'une zone du réseau.
+    \item[pypowsybl] expose powsybl-core à Python.
+    \item[powsybl-network-viewer] rassemble les composants TypeScript qui
+        affichent ces diagrammes dans un navigateur.
+\end{description}
 
 % ----------------------------------------------------------------
-\subsection{État de l'art : éditer un réseau aujourd'hui}
-\label{sec:etat-art}
+\subsection{Éditer un réseau aujourd'hui}
+\label{sec:edition-aujourdhui}
 
 \subsubsection{Modifier un réseau avec PowSyBl}
 
-Modifier un réseau est déjà parfaitement possible dans PowSyBl.
-L'utilisateur écrit un script, en Java avec powsybl-core ou en Python avec pypowsybl, l'exécute, puis recharge le résultat dans un outil de
-visualisation pour en constater l'effet.
-La boucle écrire, exécuter, recharger suppose une compétence de développement que tous les utilisateurs métier n'ont pas.
+Modifier un réseau est déjà parfaitement possible dans PowSyBl. powsybl-core
+expose pour cela des modifications de réseau : des opérations nommées qui
+créent, suppriment ou déplacent un équipement en maintenant la cohérence du
+modèle, y compris l'appareillage de sa travée. L'utilisateur écrit un script,
+en Java avec powsybl-core ou en Python avec pypowsybl, l'exécute, puis recharge
+le résultat dans un outil de visualisation pour en constater l'effet.
 
-\subsubsection{Les éditeurs graphiques existants chez RTE}
-
+Ce mode opératoire convient à un développeur.
+Il convient moins aux utilisateurs qui souhairait appliquer des modifications rapidement et visuellement sans creer cycle complet
+écrire, exécuter, recharger, qui sépare le geste de son résultat.
 
 \subsubsection{Le manque identifié}
+
+\texttt{powsybl-diagram} produit un dessin, \texttt{powsybl-network-viewer}
+l'affiche, mais ce dessin ne reçoit aucune intention de modification : il rend
+compte d'un état. L'utilisateur voit à l'écran l'emplacement qu'il vise, et
+doit pourtant le désigner autrement --- par un identifiant ou un numéro de nœud
+que le schéma, on l'a vu, ne montre pas.
+
+Le besoin est donc le suivant : un composant d'édition interactive,
+embarquable dans n'importe quelle application web, qui traite le schéma
+unifilaire non plus comme une image mais comme une surface d'interaction, et
+qui exprime les modifications demandées dans le vocabulaire du modèle IIDM.
+C'est l'objet du composant \texttt{NetworkEditor}, dont la conception fait
+l'objet du chapitre~\ref{sec:conception}.

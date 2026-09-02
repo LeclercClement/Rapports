@@ -1,99 +1,207 @@
-% Fichier chapitre2.tex — Analyse du besoin et conception
-% Cible : 10 pages.
-% Objectif consignes : « motivée : s'il y a des solutions alternatives, il faut
-% expliquer pourquoi la solution choisie a été conservée ». C'est LE chapitre
-% qui répond à cette exigence.
 
 \section{Analyse du besoin et conception}
 \label{sec:conception}
 
 % ----------------------------------------------------------------
 \subsection{Le cahier des charges}
+\label{sec:cahier-des-charges}
 
-% ~1 p. Reprendre les cinq livrables du sujet déposé et validé :
-%   1. édition visuelle (création, suppression, connexion)
-%   2. édition des propriétés
-%   3. assistance à la modélisation (déduire disjoncteurs et sectionneurs
-%      à partir d'une intention de haut niveau)
-%   4. gestion d'état et synchronisation graphique <-> modèle
-%   5. intégrabilité, et préparation d'une contribution open source
-% Les énoncer ici permet d'y revenir au §5.3 pour mesurer l'atteinte.
+Le \texttt{NetworkEditor} est un outil capable de transformer le schéma
+unifilaire d'un poste en un support d'édition. Le sujet initial définit cinq
+livrables, donnés ci-dessous. La section~\ref{sec:atteinte} y revient pour
+mesurer ce qui a effectivement été atteint.
 
+\begin{enumerate}
+    \item \textbf{Édition visuelle du réseau.}
+        \label{liv:edition-visuelle}
+        L'utilisateur doit pouvoir créer, supprimer et raccorder un équipement
+        en agissant directement sur le schéma. Le sujet envisageait notamment
+        un mécanisme de glisser-déposer, l'équipement étant déplacé jusqu'à son
+        point de raccordement.
+
+    \item \textbf{Édition des propriétés.}
+        \label{liv:proprietes}
+        La sélection d'un équipement doit donner accès à ses caractéristiques
+        et permettre de les modifier sans quitter le schéma.
+
+    \item \textbf{Assistance à la modélisation.}
+        \label{liv:assistance}
+        L'utilisateur exprime une intention de haut niveau : raccorder une
+        charge à cet endroit du poste. Il revient à l'outil d'en déduire
+        l'appareillage nécessaire --- disjoncteur, sectionneurs d'aiguillage,
+        liaisons internes --- au lieu de laisser composer la travée pièce à
+        pièce.
+
+    \item \textbf{Gestion d'état et synchronisation.}
+        \label{liv:etat}
+        Le composant doit tenir l'état du réseau suivant les modifications,
+        permettre de revenir en arrière, de rejouer, et garantir qu'à tout
+        instant ce qui est affiché correspond au modèle manipulé.
+
+    \item \textbf{Intégrabilité et contribution open source.}
+        \label{liv:integrabilite}
+        Le résultat doit être une brique embarquable dans n'importe quelle
+        application web à la manière de \texttt{powsybl-network-viewer}, sans
+        dépendance à une interface ou à un backend particuliers.
+
+\end{enumerate}
+
+À ces cinq livrables s'ajoute une application de démonstration --- un frontend
+et un backend --- destinée à éprouver le composant en conditions réelles.
+Cette application complète permet de vérifier que le cycle va bien du geste de l'utilisateur jusqu'à la modification
+effective du modèle.
 % ----------------------------------------------------------------
-\subsection{La contrainte fondatrice : la position appartient au layout}
+\subsection{L'architecture retenue : produire un change set}
+\label{sec:change-set}
 
-% ~2 p. LE MOMENT FORT DU RAPPORT. À traiter franchement.
-%
-% Le sujet déposé prévoyait du GLISSER-DÉPOSER. La découverte, en cours de
-% projet, qu'un équipement n'a pas de position propre — elle est calculée par
-% le moteur de layout de powsybl-sld, qui arbitre tout le poste — invalide
-% cette hypothèse : dessiner localement reviendrait à inventer une position
-% que la régénération suivante démentirait.
-%
-% Énoncer le principe qui en découle :
-%   « Le composant ne modifie jamais le réseau. Il produit un change set —
-%     une liste d'intentions — qu'un backend applique. »
-% Puis ses quatre conséquences (socle §2.1) : ni position, ni identifiant,
-% ni numéro de nœud inventés ; la vérité après application est au backend.
-%
-% Ne pas présenter cela comme un renoncement mais comme un résultat d'analyse :
-% c'est ce que le jury note sous « autonomie » et « prise de recul ».
+\subsubsection{Où vit le réseau, où vit le dessin}
 
-% ----------------------------------------------------------------
-\subsection{Trois architectures comparées}
+Le modèle IIDM est un graphe d'objets Java, chargé en mémoire par powsybl-core, et c'est powsybl-core
+qui sait le modifier sans le rompre.
+Le navigateur, lui, ne détient pas le réseau. Il détient un schéma unifilaire : une image
+vectorielle produite par powsybl-diagram, accompagnée de métadonnées qui
+décrivent ce que chaque forme représente. Un dessin et des étiquettes, non un modèle.
 
-% ~2,5 p. Exigence « motivée ». Construire un tableau de comparaison.
-%
-%   (a) Éditeur autonome qui dessine
-%       + retour visuel immédiat
-%       - invente une position, démentie à la régénération
-%       - duplique le moteur de layout côté client
-%
-%   (b) Régénération serveur à chaque geste
-%       + toujours fidèle
-%       - latence à chaque clic ; annulation impossible sans transaction
-%       - charge serveur (un layout complet par geste)
-%
-%   (c) Change set client, appliqué par le backend  <- RETENU
-%       + annulation/rétablissement locaux et gratuits
-%       + un seul appel réseau pour n modifications
-%       + le dessin reste celui du layout, jamais inventé
-%       - une création n'est pas visible immédiatement (marqueur d'intention)
-%
-% Critères du tableau : fidélité du dessin, latence, annulation, charge
-% serveur, complexité du composant. Conclure sur (c) et assumer son coût.
+Il en découle le principe qui structure tout le composant :
 
-% ----------------------------------------------------------------
-\subsection{L'abstraction retenue : le modèle de cibles}
+\begin{quote}
+\emph{Le composant ne modifie jamais le réseau. Il produit un change set ---
+une liste ordonnée d'intentions exprimées dans le vocabulaire d'IIDM --- qu'un
+backend applique.}
+\end{quote}
 
-% ~2 p. Source : documentation technique §1.3 et §5.1.
-%   - les quatre natures : NODE, GAP, BUSBAR, EQUIPMENT
-%   - ce que chacune désigne et ce qu'elle porte (tableau)
-%   - le prédicat unique availableOperations(target) : une seule fonction
-%     alimente le menu de l'hôte, la validation des appels et la feuille
-%     de route. Il n'existe aucun second endroit où un type est testé.
-% C'est ici que le listing de availableOperations se justifie : la signature
-% EST le propos. Une des trois seules exceptions à la règle « pas de code ».
+Un \emph{change set}, littéralement un ensemble de modifications, est donc une
+donnée et non une exécution : la description de ce que l'utilisateur veut
+obtenir, formulée en termes de niveaux de tension, de nœuds et de types
+d'équipements. L'application effective revient au backend, qui traduit chaque
+entrée en modification de réseau powsybl-core, puis régénère le schéma
+correspondant au nouvel état. La figure~\ref{fig:boucle-change-set} résume ce
+cycle.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        every node/.style={font=\small},
+        boite/.style={draw, rounded corners=2pt, align=center,
+                      minimum height=11mm, minimum width=30mm, inner sep=4pt},
+        donnee/.style={draw, align=center, fill=lightgray!40,
+                       minimum height=11mm, minimum width=30mm, inner sep=4pt},
+        fleche/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[boite]  (comp) at (0,0)      {\texttt{NetworkEditor} \\ \scriptsize navigateur};
+        \node[donnee] (cs)   at (4.6,0)    {\emph{change set} \\ \scriptsize liste d'intentions};
+        \node[boite]  (back) at (9.6,0)    {backend \\ \scriptsize applique les intentions};
+
+        \node[boite]  (view) at (0,-2.6)   {\texttt{network-viewer} \\ \scriptsize affichage};
+        \node[boite]  (diag) at (4.6,-2.6) {powsybl-diagram \\ \scriptsize nouveau SVG};
+        \node[boite]  (core) at (9.6,-2.6) {powsybl-core \\ \scriptsize \emph{network modifications}};
+
+        \draw[fleche] (comp) -- (cs);
+        \draw[fleche] (cs) -- (comp);
+        \draw[fleche] (cs)   -- (back);
+        \draw[fleche] (back) -- (core);
+        \draw[fleche] (core) -- (diag);
+        \draw[fleche] (diag) -- (view);
+        \draw[fleche] (view) -- (comp);
+
+
+    \end{tikzpicture}
+    \caption{Le cycle d'une modification. Le composant produit une intention et la reflete de manière provisoire.
+    le modèle n'est transformé que côté serveur, et le schéma affiché après l'application des modifications est
+    celui que powsybl-diagram produit à partir de ce modèle.}
+    \label{fig:boucle-change-set}
+\end{figure}
+
+Le composant s'autorise une visualisation provisoire, à une condition
+précise : il \emph{décore} le dessin existant, il n'y \emph{ajoute} pas
+d'équipement. Marquer l'emplacement visé par une création, masquer une travée
+dont la suppression est demandée, mettre en évidence la cible désignée : toutes
+ces marques se posent sur des formes dont le placement est déjà fixé. Rien
+n'est inventé, et rien ne sera démenti par la régénération.
+
+\subsubsection{Les deux alternatives écartées}
+
+La première alternative consiste à faire du composant un éditeur autonome, qui
+dessine lui-même les équipements créés. Elle offre un retour visuel immédiat,
+mais suppose de reproduire côté navigateur la logique de placement de
+powsybl-diagram --- donc de maintenir un second moteur, condamné à diverger du
+premier.
+
+La seconde consiste à faire régénérer le schéma par le serveur après chaque
+geste. Le dessin reste alors toujours fidèle, mais chaque clic devient un
+aller-retour réseau et un calcul de placement complet ; l'annulation impose une
+gestion de transaction côté serveur, et l'enchaînement rapide de plusieurs
+modifications devient coûteux.
+
+Le \emph{change set} conserve l'essentiel des deux : le dessin reste celui que
+produit powsybl-diagram, augmenté des seules décorations décrites plus haut, et
+les gestes de l'utilisateur restent locaux, donc immédiats et annulables sans
+coût. Il autorise également le regroupement : $n$ modifications préparées à
+l'écran partent en un seul appel.
+
+Un dernier effet, moins visible, sert directement le
+livrable~\ref{liv:integrabilite} : le \emph{change set} est un format, non une
+implémentation. Un autre backend, dans une autre application, peut l'appliquer
+à sa manière sans que le composant en sache rien.
 
 % ----------------------------------------------------------------
 \subsection{La frontière avec l'application hôte}
+\label{sec:frontiere-hote}
 
-% ~1,5 p. Source : socle §5.2.
-%   - le découpage powsybl lui-même : network-viewer-core (moteur, sans React)
-%     et network-viewer (intégration React) — modèle copié délibérément
-%   - trois règles : le moteur ignore le framework ; aucun texte traduisible
-%     n'est livré ; mais les constantes de domaine, elles, s'exportent
-%   - conséquence : le composant ne rend AUCUN formulaire, il publie un
-%     schéma de propriétés en données nues
-% Lien avec la note « réutilisable par l'entreprise ».
+Le composant ne rend aucun formulaire.
+Il publie, pour l'équipement sélectionné, un schéma de propriétés en données
+nues --- la liste des champs modifiables, leur type, leur unité et leur valeur
+courante --- et l'application hôte en fait ce qu'elle veut : un panneau
+latéral, une boîte de dialogue, une ligne de tableau. Les valeurs saisies
+reviennent au composant sous la même forme et rejoignent le \emph{change set}.
+
+Le même raisonnement vaut pour les textes. Aucun libellé traduisible n'est
+embarqué dans le composant : celui-ci publie des identifiants d'opérations et
+de propriétés, l'hôte les traduit dans sa langue et selon son vocabulaire. Les
+constantes de domaine, en revanche --- les natures de cibles, les types
+d'opérations --- sont exportées, car l'hôte en a besoin pour construire son
+menu.
 
 % ----------------------------------------------------------------
-\subsection{Choix technologiques}
+\subsection{Choix technologiques du composant}
 
-% ~1 p.
-%   - TypeScript, sans framework imposé à l'hôte
-%   - réutilisation de SingleLineDiagramViewer plutôt que réécriture
-%   - backend Java (Spring Boot) plutôt que Python : imposé par la
-%     compilation native GraalVM de pypowsybl (détaillé au ch. 3.4)
-% Chaque choix en une phrase + sa justification. Renvoyer au ch. 3 pour
-% les obstacles qui ont forcé certains d'entre eux.
+Les choix de technologies partent du principe que ce qui est
+développé est une brique destinée à s'insérer dans un écosystème existant, non
+une application autonome.
+
+\paragraph{TypeScript, sans framework imposé.} Le composant est écrit en
+TypeScript et n'impose aucun framework d'interface à l'application qui
+l'accueille. C'est la condition pour qu'il s'embarque aussi bien dans une
+application React que dans une autre, et c'est le modèle que suit déjà
+\texttt{powsybl-network-viewer}, dont il constitue en pratique une extension :
+là où le \emph{viewer} affiche un schéma, l'éditeur y ajoute l'interaction.
+
+\paragraph{Réutiliser \texttt{SingleLineDiagramViewer} plutôt que le réécrire.}
+L'affichage du schéma unifilaire, le zoom, le déplacement dans la vue et la
+gestion du SVG sont déjà résolus par le composant d'affichage existant. Le
+réécrire pour y ajouter l'édition aurait dupliqué un code éprouvé et privé le
+projet des évolutions ultérieures du \emph{viewer}. L'éditeur s'appuie donc sur
+lui et se limite à ce qui manque : interpréter le dessin, classer ce que
+l'utilisateur désigne, et produire des intentions.
+
+% ----------------------------------------------------------------
+\subsection{Choix technologiques de l'application de démonstration}
+
+\paragraph{Un frontend React plutôt qu'Angular.} Deux technologies frontend
+sont principalement utilisées chez RTE : Angular et React. React s'impose
+progressivement sur l'ensemble des projets de l'entreprise, et
+\texttt{powsybl-network-viewer} en publie déjà une intégration prête à
+l'emploi : la démonstration s'inscrit ainsi dans la continuité de l'écosystème
+plutôt que d'ouvrir une voie parallèle.
+D'autre part, mes projets antérieurs, scolaires comme personnels, ont principalement été
+réalisés avec React.
+
+\paragraph{Un backend Java plutôt que Python.} L'application de démonstration
+avait naturellement vocation à s'appuyer sur pypowsybl, plus rapide à mettre en
+œuvre. Ce choix s'est révélé impraticable : pypowsybl n'exécute pas des
+bibliothèques Java, mais une bibliothèque native compilée par GraalVM, si bien
+qu'une modification apportée à powsybl-diagram --- nécessaire au projet ---
+n'y est pas visible sans recompiler cette bibliothèque native. Le backend de
+démonstration est donc écrit en Java, ce qui lui permet de consommer
+directement la version modifiée. Le chapitre~\ref{sec:obstacles} revient en
+détail sur cet obstacle et sur ses conséquences.

@@ -1,14 +1,3 @@
-% Fichier biblio.tex
-% Consignes §4.2 : « La bibliographie comprend l'ensemble des sources du
-% document : rapport interne, article scientifique, brevet, site web… tout
-% document permettant de justifier une décision. A minima des pages faisant
-% référence aux technologies utilisées. »
-%
-% Deux options :
-%   (a) liste manuelle ci-dessous — simple, suffisant pour ~20 entrées
-%   (b) biblatex + biber — préférable si la liste grossit ou si le tuteur
-%       attend des citations \cite{} dans le corps
-% L'ossature ci-dessous est en (a) ; la bascule en (b) est triviale.
 
 \section*{Bibliographie}
 \addcontentsline{toc}{section}{Bibliographie}
@@ -28,7 +17,6 @@
           \url{https://github.com/powsybl/pypowsybl}
     \item Guide de contribution PowSyBl.
           \url{https://github.com/powsybl/.github/blob/main/CONTRIBUTING.md}
-    % TODO ajouter : la référence de la contribution amont (PR ou commit)
 \end{itemize}
 
 \subsection*{Gouvernance et licence}
@@ -60,45 +48,8 @@
 \subsection*{Domaine métier et formats}
 
 \begin{itemize}
-    \item Modifications de réseau (\textit{network modifications}) de
-          powsybl-core --- \texttt{CreateFeederBay},
-          \texttt{CreateBranchFeederBays}, \texttt{CreateCouplingDevice},
-          \texttt{RemoveFeederBay}, \texttt{MoveFeederBay}.
-          \url{https://powsybl.readthedocs.io/projects/powsybl-core/en/latest/grid_features/network_modifications.html}
-    \item Schémas unifilaires --- moteurs de placement et paramètres de rendu.
-          \url{https://powsybl.readthedocs.io/projects/powsybl-diagram/latest/single_line_diagrams/}
-    \item Paquets npm du \textit{network viewer} :
-          \texttt{@powsybl/network-viewer} et
-          \texttt{@powsybl/network-viewer-core}.
-          \url{https://www.npmjs.com/package/@powsybl/network-viewer}
     \item ENTSO-E --- \textit{Common Information Model} (CIM) et
           \textit{Common Grid Model Exchange Specification} (CGMES).
           \url{https://www.entsoe.eu/digital/common-information-model/}
-    \item CIMTool --- outillage libre de profilage et de validation CIM.
-          \url{https://github.com/cimug-org/CIMTool}
-    \item DIgSILENT PowerFactory --- logiciel d'étude propriétaire avec
-          éditeur de schéma intégré.
-          \url{https://www.digsilent.de/en/powerfactory.html}
-    \item GridCal --- outil libre d'analyse de réseau doté d'un éditeur
-          graphique. \url{https://github.com/SanPen/GridCal}
-    \item pandapower --- bibliothèque libre de modélisation et d'analyse de
-          réseaux. \url{https://www.pandapower.org/}
-    \item PyPSA --- \textit{Python for Power System Analysis}.
-          \url{https://pypsa.org/}
-    \item mxGraph / draw.io --- bibliothèque d'édition de diagrammes.
-          \url{https://github.com/jgraph/mxgraph}
-    \item JointJS --- bibliothèque JavaScript de diagrammes interactifs.
-          \url{https://www.jointjs.com/}
-    \item yFiles --- bibliothèque commerciale de visualisation de graphes.
-          \url{https://www.yworks.com/products/yfiles}
-\end{itemize}
 
-\subsection*{Documents du projet}
-
-\begin{itemize}
-    \item Sujet de projet de fin d'études, déposé et validé, 2026.
-    \item Documentation technique du composant \texttt{network-editor}
-          (référence du code, interne au projet).
-    \item Problématiques, écosystème et contribution
-          (document de synthèse, interne au projet).
 \end{itemize}
