@@ -19,14 +19,15 @@ prospectives --- repose sur une capacité à modéliser et à simuler le réseau
 Les outils logiciels supportant ces études constituent donc un actif
 structurant pour l'entreprise.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
-    \figureOuPlaceholder{\textwidth}{\introRte}
+    \figureOuPlaceholder{0.6\textwidth}{\introRte}
     \caption{Le réseau de transport d'électricité exploité par RTE et son
     périmètre d'activité.}
     \label{fig:intro-rte}
 \end{figure}
 
+\FloatBarrier
 \subsection*{Le département Développement Logiciels et le projet PowSybl}
 
 Le département Développement Logiciels (DDL) conçoit, réalise et maintient les
@@ -41,7 +42,7 @@ hébergé par la Linux Foundation Energy (figure~\ref{fig:powsybl}). Initié par
 RTE, il est aujourd'hui porté par une communauté regroupant plusieurs
 gestionnaires de réseau et utilisateurs internationaux.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \figureOuPlaceholder{0.5\textwidth}{\powsybl}
     \caption{Le projet PowSybl au sein de la Linux Foundation Energy.}
@@ -56,7 +57,7 @@ application web, sous forme de diagrammes unifilaires ou de vues géographiques.
 Elle reste toutefois strictement dédiée à la restitution : l'utilisateur peut
 consulter un modèle, mais non le modifier.
 
-La modification d'un réseau reste possible via \texttt{powsybl-core} en Java ou
+La modification d'un réseau reste possible via, entre autres, \texttt{powsybl-core} en Java ou
 \texttt{pypowsybl} en Python, mais au prix d'une boucle indirecte :
 l'utilisateur écrit un script, l'exécute, puis recharge le résultat dans un
 outil de visualisation pour en constater l'effet. Ce mode opératoire suppose une
@@ -69,20 +70,10 @@ depuis un navigateur, sans sacrifier la réutilisabilité d'une brique open sour
 
 Y répondre suppose de concevoir une nouvelle brique, le composant
 \texttt{NetworkEditor}, et de l'éprouver au sein d'une application de
-démonstration. Plusieurs pistes d'architecture et plusieurs choix
-technologiques ont été comparés avant d'aboutir à la solution retenue.
-Ce sont ces arbitrages ainsi que le résultat final, qui font l'objet du présent rapport.
+démonstration.
+Aboutir à un outil fonctionnel et fidèle à la philosophie du projet PowSyBl exige au préalable d'explorer les outils existants et de
+comprendre le modèle de réseau sur lequel ils reposent.
 
-\subsection*{Plan du rapport}
+Ce sont ces travaux d'exploration, les contributions qui en découlent et le résultat final qui font l'objet du présent rapport.
 
-Le premier chapitre présente le contexte technique du projet : le modèle de
-réseau IIDM, l'écosystème PowSyBl et les limites de l'édition telle qu'elle se
-pratique aujourd'hui.
-Le deuxième chapitre expose l'analyse du besoin et les différentes pistes de conception envisagées, ainsi que les critères ayant
-conduit aux choix d'architecture et de technologies retenus.
-Le troisième chapitre revient sur les obstacles rencontrés et sur la
-contribution apportée en amont, au projet \texttt{powsybl-diagram}.
-Le quatrième chapitre détaille la réalisation du composant \texttt{NetworkEditor} et de
-l'application de démonstration.
-Le cinquième chapitre est consacré à la validation, aux résultats obtenus et aux limites identifiées.
-Le rapport se conclut par un bilan technique et personnel, ainsi que par les perspectives d'évolution du travail réalisé.
+\FloatBarrier

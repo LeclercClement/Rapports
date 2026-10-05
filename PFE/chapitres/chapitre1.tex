@@ -18,28 +18,26 @@ sécurité, qui vérifie que le réseau resterait exploitable après la perte d'
 l'étude d'un raccordement, qui consiste précisément à ajouter au modèle un
 équipement qui n'existe pas encore et à en mesurer l'effet.
 
-Plusieurs formats servent à échanger ces modèles entre acteurs. CIM-CGMES
-(\emph{Common Grid Model Exchange Specification}), fondé sur le modèle commun
+Plusieurs formats servent à échanger ces modèles entre acteurs.
+CIM-CGMES(\emph{Common Grid Model Exchange Specification}), fondé sur le modèle commun
 d'information CIM (\emph{Common Information Model}), est le standard européen
 promu par l'ENTSO-E, l'association des gestionnaires de réseau de transport.
 UCTE-DEF est le format historique, plus ancien et plus simple, encore présent
 dans de nombreux jeux de données. Ces formats servent au transport de
 l'information mais ne sont pas ceux que manipulent les programmes de calcul.
 Ceux-ci travaillent sur un modèle interne, en mémoire, dans lequel les fichiers
-échangés sont convertis à l'import. Dans l'écosystème PowSyBl, ce modèle
-interne est IIDM.
+échangés sont convertis à l'import. Dans l'écosystème PowSyBl, ce modèle interne est IIDM.
 
 \subsubsection{Le modèle IIDM}
 
 IIDM (\emph{iTesla Internal Data Model}) est le modèle de données en mémoire de
-powsybl-core. Hérité du projet de recherche européen iTesla, il joue dans
-l'écosystème le rôle de langage commun : les formats d'échange du métier
-(CGMES, UCTE, etc.) y sont importés, les simulateurs le consomment, les outils
-de visualisation le restituent. Un réseau y est un graphe d'objets typés.
+powsybl-core. Il joue dans l'écosystème le rôle de langage commun : les formats d'échange du métier
+(CGMES, UCTE, etc.) y sont importés, les simulateurs le consomment, les outils de visualisation
+le restituent.
+Un réseau y est un graphe d'objets typés.
 
 Ce graphe est organisé hiérarchiquement.
-Un réseau (\texttt{Network}) contient des
-postes. Une \texttt{Substation} représente un poste, c'est-à-dire un site
+Un réseau (\texttt{Network}) contient des postes. Une \texttt{Substation} représente un poste, c'est-à-dire un site
 géographique du réseau ; elle regroupe les niveaux de tension reliés entre eux
 par des transformateurs. Un \texttt{VoltageLevel} représente un niveau de
 tension de ce poste (la partie exploitée à 400\,kV, par exemple).
@@ -186,14 +184,10 @@ Il convient moins aux utilisateurs qui souhairait appliquer des modifications ra
 \subsubsection{Le manque identifié}
 
 \texttt{powsybl-diagram} produit un dessin, \texttt{powsybl-network-viewer}
-l'affiche, mais ce dessin ne reçoit aucune intention de modification : il rend
-compte d'un état. L'utilisateur voit à l'écran l'emplacement qu'il vise, et
-doit pourtant le désigner autrement --- par un identifiant ou un numéro de nœud
-que le schéma, on l'a vu, ne montre pas.
+l'affiche, mais ce dessin ne reçoit aucune intention de modification : il rend compte d'un état.
 
 Le besoin est donc le suivant : un composant d'édition interactive,
-embarquable dans n'importe quelle application web, qui traite le schéma
-unifilaire non plus comme une image mais comme une surface d'interaction, et
+embarquable dans n'importe quelle application web, et
 qui exprime les modifications demandées dans le vocabulaire du modèle IIDM.
 C'est l'objet du composant \texttt{NetworkEditor}, dont la conception fait
 l'objet du chapitre~\ref{sec:conception}.

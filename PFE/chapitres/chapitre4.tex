@@ -1,119 +1,17 @@
-% Fichier chapitre4.tex — Réalisation
-% Cible : 11 pages.
-% RÈGLE DES CONSIGNES : « il n'est pas nécessaire de montrer du code quand on
-% peut donner un algorithme à la place ». Donc : pseudo-code, schémas, tableaux.
-% Trois exceptions seulement, où la signature EST le propos :
-%   availableOperations (ch. 2.4), l'entrée de change set (§4.5), Command (§4.7).
-% Source : plan/documentation-technique.md §5 et §6.
 
-\section{Réalisation}
-\label{sec:realisation}
+\section{Réalisation du composant}
+\label{sec:realisationComposant}
 
 % ----------------------------------------------------------------
 \subsection{Architecture du composant}
 
-% ~1,5 p. Source : documentation technique §5.0.
-%   - les cinq pièces et, pour chacune, ce qu'elle ne fait JAMAIS :
-%     NetworkEditor (pas de logique), EditorCore (ne touche pas au DOM),
-%     EditorModel (ne touche pas au DOM), SvgDomService (ne connaît pas le
-%     métier), commandes (ne dessinent pas un équipement créé)
-%   - le graphe de dépendances est acyclique : le montrer en TikZ
-%   - volumétrie : 1 996 lignes de TypeScript, 13 fichiers
 
 % ----------------------------------------------------------------
-\subsection{Résoudre l'identité des nœuds cachés}
+\subsection{Algorithmes utilisés}
 
-% ~2 p. LE CŒUR ALGORITHMIQUE. Source : documentation technique §5.3.
-%   - le problème : un hook ne porte aucune identité, mais ses voisins si
-%   - la règle : un appareil nomme les DEUX nœuds qu'il relie, tout le reste
-%     nomme celui sur lequel il siège ; le nœud cherché est donc le seul
-%     numéro sur lequel tous ses voisins s'accordent — l'INTERSECTION
-%   - les deux exemples :  LD4{17} ∩ BREAKER{16,17} = {17}
-%                          SA.1{0,22} ∩ DJ{22,23}   = {22}
-%   - pourquoi c'est une règle et non une heuristique :
-%       * elle ne se trompe jamais — si l'intersection n'est pas un singleton,
-%         on S'ABSTIENT
-%       * elle est itérée jusqu'au point fixe : un nœud résolu devient témoin
-%   - MESURE : 25 nœuds nommés par les métadonnées, 41 après résolution,
-%     et 26 nœuds fictifs sur 26 nommés — coupleur compris
-%
-% EN PSEUDO-CODE, pas en TypeScript. Un algorithme numéroté façon
-% \begin{algorithm} ou une simple liste d'étapes suffit.
+
 
 % ----------------------------------------------------------------
-\subsection{Classer le diagramme en cibles}
-
-% ~1,5 p. Source : documentation technique §5.3 (collectTargets, isFreeNode).
-%   - collectTargets CLASSE au lieu de filtrer : chaque nœud produit au plus
-%     une cible
-%   - les trois conditions d'un nœud libre, et l'approximation que chacune a
-%     remplacée (tableau) — c'est un bon exemple d'itération de conception
-%   - la durée de vie d'un GAP : il disparaît sans aucun code de nettoyage,
-%     parce qu'il est filtré à la lecture
-%   - MESURE : 48 EQUIPMENT + 3 BUSBAR au chargement, 0 NODE, 0 GAP ;
-%     puis le tableau des cibles après chaque suppression
-% FIGURE : capture avant/après une suppression, cibles révélées en bleu.
-
 % ----------------------------------------------------------------
-\subsection{Supprimer un équipement ou une travée}
-
-% ~1,5 p. Source : documentation technique §5.3 et §6.2.
-%   - deux gestes, deux portées : l'équipement seul (1 nœud, 1 fil pour une
-%     charge) ou la travée entière (parcours en largeur)
-%   - le garde-fou isSharedFork : à un nœud de degré >= 3, vérifier qu'aucun
-%     autre équipement n'est joignable en bloquant le retour par la travée
-%   - MESURE : travée LD4 sur double jeu de barres -> 6 nœuds, 7 fils, sans
-%     déborder sur les barres
-%   - l'annulation : instantané DOM (élément, parent, frère suivant), restauré
-%     en ordre inverse
-% Le parcours en PSEUDO-CODE.
-
-% ----------------------------------------------------------------
-\subsection{Créer sans dessiner}
-
-% ~1,5 p. Source : documentation technique §6.3.
-%   - ce que produit une création : une entrée de change set, rien d'autre
-%     -> ici, montrer le JSON de l'entrée (une des trois exceptions au
-%        « pas de code » : le format EST le contrat avec le backend)
-%   - le marqueur d'intention : ce qu'il fait et ce qu'il ne fait pas (tableau)
-%   - la cible occupée DISPARAÎT de l'index plutôt que d'être marquée :
-%     impossible d'y créer deux fois, sans contrôle supplémentaire à écrire
-% FIGURE : capture du cadre pointillé posé sur le nœud libéré.
-
-% ----------------------------------------------------------------
-\subsection{Placer une travée neuve}
-
-% ~2 p. Source : documentation technique §5.3 et §6.4.
-%   - le problème : powsybl construit toute la travée (disjoncteur + un
-%     sectionneur par barre + le départ) mais réclame un positionOrder
-%   - la règle : max(order de la tranche) + pas, avec abstention si la tranche
-%     suivante ne laisse pas la place
-%   - isOrderAvailable est le MIROIR CLIENT de checkOrderValue de powsybl,
-%     appliqué avant que l'entrée n'entre dans le change set
-%   - insérer là où l'on clique : dans un voltage level, l'abscisse croît
-%     strictement avec l'order -> TABLEAU order (10..100) / x (165..607)
-%     Le dessin ne sert qu'au test d'encadrement ; l'ordre vient des métadonnées.
-%   - MESURES : S1VL1_BBS -> 30, S1VL2_BBS1 -> 110, poste RTE .A.ZA 6 -> 60 ;
-%     insertion entre 60 et 70 -> 65 ; entre 70 et 71 -> abstention
-%   - RÉSULTAT réseau : 37 -> 43 nœuds, un sectionneur par barre
-% C'est le livrable « assistance à la modélisation » du cahier des charges :
-% le dire explicitement.
-
-% ----------------------------------------------------------------
-\subsection{Annuler, refaire, appliquer}
-
-% ~1 p. Source : documentation technique §6.6.
-%   - la pile de commandes ; le change set en est DÉRIVÉ, jamais stocké en
-%     double -> une commande annulée quitte la pile et le change set
-%   - l'interface Command (troisième et dernière exception au « pas de code »)
-%   - l'application : un seul appel POST /network/changes pour n modifications,
-%     puis rechargement du diagramme
-%   - pourquoi il n'y a pas de transaction : les variantes IIDM portent l'état,
-%     pas la structure (socle §5.3)
-
-% ----------------------------------------------------------------
-\subsection{L'application de démonstration}
-
-% ~1 p. Le frontend React, le backend Spring Boot, ce que fait l'hôte et ce que
-% fait le composant (menus, formulaires, libellés : à l'hôte). Les routes du
-% backend en tableau. FIGURES : captures d'écran de l'application.
+\section{Réalisation de l'application de demonstration}
+\label{sec:realisationDemo}

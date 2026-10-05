@@ -1,22 +1,21 @@
 
-\section{Analyse du besoin et conception}
+\section{Analyse du besoin et choix de conception}
 \label{sec:conception}
 
 % ----------------------------------------------------------------
-\subsection{Le cahier des charges}
+\subsection{Les besoin metiers}
 \label{sec:cahier-des-charges}
 
 Le \texttt{NetworkEditor} est un outil capable de transformer le schéma
-unifilaire d'un poste en un support d'édition. Le sujet initial définit cinq
-livrables, donnés ci-dessous. La section~\ref{sec:atteinte} y revient pour
-mesurer ce qui a effectivement été atteint.
+unifilaire d'un poste en un support d'édition.
+Les caracteristiques suivantes sont attendu pour ce composant :
 
 \begin{enumerate}
     \item \textbf{Édition visuelle du réseau.}
         \label{liv:edition-visuelle}
         L'utilisateur doit pouvoir créer, supprimer et raccorder un équipement
-        en agissant directement sur le schéma. Le sujet envisageait notamment
-        un mécanisme de glisser-déposer, l'équipement étant déplacé jusqu'à son
+        en agissant directement sur le schéma.
+        Nn mécanisme de glisser-déposer est envisageable, l'équipement étant déplacé jusqu'à son
         point de raccordement.
 
     \item \textbf{Édition des propriétés.}
@@ -28,9 +27,8 @@ mesurer ce qui a effectivement été atteint.
         \label{liv:assistance}
         L'utilisateur exprime une intention de haut niveau : raccorder une
         charge à cet endroit du poste. Il revient à l'outil d'en déduire
-        l'appareillage nécessaire --- disjoncteur, sectionneurs d'aiguillage,
-        liaisons internes --- au lieu de laisser composer la travée pièce à
-        pièce.
+        l'appareillage nécessaire --- disjoncteur, sectionneurs,
+        liaisons internes --- au lieu de laisser composer la travée équipement par équipement.
 
     \item \textbf{Gestion d'état et synchronisation.}
         \label{liv:etat}
@@ -46,9 +44,9 @@ mesurer ce qui a effectivement été atteint.
 
 \end{enumerate}
 
-À ces cinq livrables s'ajoute une application de démonstration --- un frontend
-et un backend --- destinée à éprouver le composant en conditions réelles.
-Cette application complète permet de vérifier que le cycle va bien du geste de l'utilisateur jusqu'à la modification
+Une application de démonstration complète composée d'un frontend
+et d'un backend permettant d'éprouver le composant en conditions réelles est également attendu.
+Cette application permettra de vérifier que le cycle va bien du geste de l'utilisateur jusqu'à la modification
 effective du modèle.
 % ----------------------------------------------------------------
 \subsection{L'architecture retenue : produire un change set}
@@ -70,8 +68,7 @@ une liste ordonnée d'intentions exprimées dans le vocabulaire d'IIDM --- qu'un
 backend applique.}
 \end{quote}
 
-Un \emph{change set}, littéralement un ensemble de modifications, est donc une
-donnée et non une exécution : la description de ce que l'utilisateur veut
+Un \emph{change set} est un ensemble de modifications decrivant de ce que l'utilisateur veut
 obtenir, formulée en termes de niveaux de tension, de nœuds et de types
 d'équipements. L'application effective revient au backend, qui traduit chaque
 entrée en modification de réseau powsybl-core, puis régénère le schéma
@@ -112,55 +109,6 @@ cycle.
     \label{fig:boucle-change-set}
 \end{figure}
 
-Le composant s'autorise une visualisation provisoire, à une condition
-précise : il \emph{décore} le dessin existant, il n'y \emph{ajoute} pas
-d'équipement. Marquer l'emplacement visé par une création, masquer une travée
-dont la suppression est demandée, mettre en évidence la cible désignée : toutes
-ces marques se posent sur des formes dont le placement est déjà fixé. Rien
-n'est inventé, et rien ne sera démenti par la régénération.
-
-\subsubsection{Les deux alternatives écartées}
-
-La première alternative consiste à faire du composant un éditeur autonome, qui
-dessine lui-même les équipements créés. Elle offre un retour visuel immédiat,
-mais suppose de reproduire côté navigateur la logique de placement de
-powsybl-diagram --- donc de maintenir un second moteur, condamné à diverger du
-premier.
-
-La seconde consiste à faire régénérer le schéma par le serveur après chaque
-geste. Le dessin reste alors toujours fidèle, mais chaque clic devient un
-aller-retour réseau et un calcul de placement complet ; l'annulation impose une
-gestion de transaction côté serveur, et l'enchaînement rapide de plusieurs
-modifications devient coûteux.
-
-Le \emph{change set} conserve l'essentiel des deux : le dessin reste celui que
-produit powsybl-diagram, augmenté des seules décorations décrites plus haut, et
-les gestes de l'utilisateur restent locaux, donc immédiats et annulables sans
-coût. Il autorise également le regroupement : $n$ modifications préparées à
-l'écran partent en un seul appel.
-
-Un dernier effet, moins visible, sert directement le
-livrable~\ref{liv:integrabilite} : le \emph{change set} est un format, non une
-implémentation. Un autre backend, dans une autre application, peut l'appliquer
-à sa manière sans que le composant en sache rien.
-
-% ----------------------------------------------------------------
-\subsection{La frontière avec l'application hôte}
-\label{sec:frontiere-hote}
-
-Le composant ne rend aucun formulaire.
-Il publie, pour l'équipement sélectionné, un schéma de propriétés en données
-nues --- la liste des champs modifiables, leur type, leur unité et leur valeur
-courante --- et l'application hôte en fait ce qu'elle veut : un panneau
-latéral, une boîte de dialogue, une ligne de tableau. Les valeurs saisies
-reviennent au composant sous la même forme et rejoignent le \emph{change set}.
-
-Le même raisonnement vaut pour les textes. Aucun libellé traduisible n'est
-embarqué dans le composant : celui-ci publie des identifiants d'opérations et
-de propriétés, l'hôte les traduit dans sa langue et selon son vocabulaire. Les
-constantes de domaine, en revanche --- les natures de cibles, les types
-d'opérations --- sont exportées, car l'hôte en a besoin pour construire son
-menu.
 
 % ----------------------------------------------------------------
 \subsection{Choix technologiques du composant}
@@ -178,10 +126,8 @@ là où le \emph{viewer} affiche un schéma, l'éditeur y ajoute l'interaction.
 
 \paragraph{Réutiliser \texttt{SingleLineDiagramViewer} plutôt que le réécrire.}
 L'affichage du schéma unifilaire, le zoom, le déplacement dans la vue et la
-gestion du SVG sont déjà résolus par le composant d'affichage existant. Le
-réécrire pour y ajouter l'édition aurait dupliqué un code éprouvé et privé le
-projet des évolutions ultérieures du \emph{viewer}. L'éditeur s'appuie donc sur
-lui et se limite à ce qui manque : interpréter le dessin, classer ce que
+gestion du SVG sont déjà résolus par le composant d'affichage existant.
+L'éditeur s'appuie donc sur lui et se limite à ce qui manque : interpréter le dessin, classer ce que
 l'utilisateur désigne, et produire des intentions.
 
 % ----------------------------------------------------------------
@@ -198,10 +144,8 @@ réalisés avec React.
 
 \paragraph{Un backend Java plutôt que Python.} L'application de démonstration
 avait naturellement vocation à s'appuyer sur pypowsybl, plus rapide à mettre en
-œuvre. Ce choix s'est révélé impraticable : pypowsybl n'exécute pas des
-bibliothèques Java, mais une bibliothèque native compilée par GraalVM, si bien
-qu'une modification apportée à powsybl-diagram --- nécessaire au projet ---
-n'y est pas visible sans recompiler cette bibliothèque native. Le backend de
-démonstration est donc écrit en Java, ce qui lui permet de consommer
-directement la version modifiée. Le chapitre~\ref{sec:obstacles} revient en
-détail sur cet obstacle et sur ses conséquences.
+œuvre.
+Cependant, les obstacles rencontrés durant le developpement du composant ont fais basculer ce choix vers l'utilisation de powsybl-core
+en java.
+Pour des raisons pratiques, les contributions sur les outils annexes sont plus facilement integrable dans la version java de powsybl
+durant cette periode de developpement.

@@ -1,92 +1,19 @@
-% Fichier chapitre3.tex — Obstacles rencontrés et contribution open source
-% Cible : 10 pages.
-% CHAPITRE LE PLUS DISTINCTIF DU RAPPORT. C'est là que se jouent les notes
-% « valeur ajoutée » (difficulté, diversité des techniques) et « autonomie ».
-% Source principale : plan/problematiques-et-contribution.md §2.2, §3, §4.
 
 \section{Obstacles rencontrés et contribution amont}
 \label{sec:obstacles}
 
 % ----------------------------------------------------------------
-\subsection{Le graphe dessiné n'est pas le réseau}
+\subsection{Quelles sont les données disponibles depuis powsybl-network-viewer}
 
-% ~2,5 p. LA DÉCOUVERTE FONDATRICE. Source : socle §2.2.
-%   - trois natures de nœuds cohabitent dans les métadonnées, et RIEN ne les
-%     distingue : FeederNode (est le nœud du connectable), ConnectivityNode
-%     de jonction (est un nœud IIDM), hook (aucune identité, artefact de dessin)
-%   - le pipeline qui détruit l'information : GraphRefiner supprime tout nœud
-%     de connectivité de degré 2, puis pose un hook anonyme au même endroit
-%   - le schéma avant/après de la travée LD4 (documentation technique §4)
-%   - MESURE : sur 26 nœuds fictifs, 10 survivent avec leur numéro, 16 sont
-%     des hooks anonymes. C'est exactement pourquoi les départs fonctionnaient
-%     et pas les coupleurs.
-% Extraits Java de GraphRefiner acceptables ici : le code amont EST le sujet.
+Pour commencer à developper le network-editor reposant sur powsybl-network-viewer, il a dans un premier temps fallu comprendre
+et analyser les données sur lesquels s'appuis ce composant, et comment elles sont traitées.
 
 % ----------------------------------------------------------------
-\subsection{Nommer un emplacement pour le backend}
+\subsection{Comment dessiner les symboles d'équipement réseau ?}
 
-% ~2 p. Source : socle §3.2. Les trois pistes, dans l'ordre où elles ont
-% été explorées, avec la raison de l'abandon des deux premières :
-%   1. parser l'identifiant du nœud — quatre formes de nommage coexistent,
-%      les ids sont échappés (.A.ZA 6 -> _46_A_46_ZA_32_6), et justement
-%      pas la bonne forme pour le cas utile
-%   2. ancrer sur les équipements voisins et laisser le backend résoudre —
-%      fonctionnel, mais 55 lignes de comptage de degrés côté serveur et
-%      une contrainte d'ordre non écrite
-%   3. faire descendre le numéro dans les métadonnées — RETENU
-% Conclure sur la règle qui en est née : ne jamais parser un identifiant SLD.
-
-% ----------------------------------------------------------------
-\subsection{Le blocage du coupleur}
-
-% ~1 p. Source : socle §3.4. Le symptôme (un 400 du backend), le diagnostic
-% (les deux voisins sont des hooks sans identité IIDM), le palliatif immédiat
-% (ne pas proposer un emplacement qu'on ne sait pas nommer) puis la solution
-% de fond. C'est le problème qui a rendu la contribution amont nécessaire
-% plutôt que facultative — le dire explicitement.
-
-% ----------------------------------------------------------------
-\subsection{pypowsybl ne peut pas charger une build locale}
-
-% ~1 p. Source : socle §3.3. Le problème le plus coûteux en temps et le plus
-% invisible dans le résultat final :
-%   - une modification Java dans powsybl-diagram, un mvn install, et rien
-%   - pypowsybl n'appelle pas des jars : sa roue embarque une bibliothèque
-%     native compilée par GraalVM à partir d'un uber-jar figé
-%   - décision : backend Java, qui consomme le jar local. Le contrat HTTP
-%     n'a pas bougé, donc le frontend non plus.
-% Bon exemple de « diversité des techniques » pour la note valeur ajoutée.
 
 % ----------------------------------------------------------------
 \subsection{La contribution à \texttt{powsybl-diagram}}
 
-% ~2 p. Source : socle §4.1 à §4.3.
-%   - pourquoi l'amont plutôt qu'un contournement : l'information existe à la
-%     source et y est jetée ; trois consommateurs en profitent ; coût nul pour
-%     l'existant
-%   - ce que la contribution ajoute : les six champs optionnels et leurs sites
-%     d'alimentation (tableau)
-%   - CONCEVOIR UN CHANGEMENT ACCEPTABLE — la partie la plus instructive :
-%     @JsonInclude(NON_NULL) pour n'être vu de personne, anciens constructeurs
-%     dépréciés plutôt que supprimés, @JsonPropertyOrder étendu pour que
-%     l'ordre d'export ne varie pas d'une machine à l'autre, périmètre
-%     volontairement restreint à la métadonnée SVG
-%   - coût mesuré : 5 fixtures régénérées, 277 tests au vert
-%
-% TODO renseigner la référence exacte : branche, commit ou numéro de PR.
-% (Non vérifiable depuis le clone local — voir le socle §4.)
-
 % ----------------------------------------------------------------
-\subsection{Le processus open source PowSyBl}
-
-% ~1,5 p. Source : socle §4.4. Ce que contribuer suppose concrètement :
-% discussion préalable (Slack, issue), guide de contribution centralisé sur
-% powsybl/.github, fork puis pull request, en-têtes de licence, Checkstyle
-% imposé par powsybl-parent, CI GitHub Actions, quality gate SonarCloud
-% mesurée sur le diff.
-%
-% Terminer sur les deux enseignements qui dépassent le projet :
-%   - la partie longue n'est pas d'écrire le code, c'est de démontrer qu'il
-%     ne casse rien
-%   - une PR se conçoit pour être relue : chaque choix réduit la surface de
-%     discussion, donc le délai d'acceptation
+\subsection{La contribution à \texttt{powsybl-network-viewer}}
